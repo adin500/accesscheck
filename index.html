@@ -4,253 +4,202 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="AccessCheck — an open-source website accessibility auditing platform.">
-<title>AccessCheck — Make the Web Accessible</title>
+<meta name="description" content="AccessCheck — open-source website accessibility auditing.">
+<title>AccessCheck — Website Accessibility Scanner</title>
 <style>
 :root {
-  --bg:#080f1c;
-  --panel:#101b2c;
-  --border:#223149;
-  --text:#edf4fc;
-  --muted:#91a1b7;
-  --teal:#35d6bd;
-  --blue:#4c91ff;
+  --bg:#080f1c;--panel:#101b2c;--border:#223149;
+  --text:#edf4fc;--muted:#91a1b7;--teal:#35d6bd;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{
-  font-family:Inter,Segoe UI,Arial,sans-serif;
-  background:var(--bg);color:var(--text);
-  line-height:1.6;
-}
-nav{
-  height:76px;display:flex;align-items:center;
-  justify-content:space-between;max-width:1160px;
-  margin:auto;padding:0 24px;
-}
+body{font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+nav{height:76px;display:flex;align-items:center;justify-content:space-between;max-width:1160px;margin:auto;padding:0 24px}
 .logo{font-size:22px;font-weight:800;letter-spacing:-.8px}
 .logo span{color:var(--teal)}
-.navlinks{display:flex;gap:28px}
+.navlinks{display:flex;gap:25px}
 a{color:inherit;text-decoration:none}
 .navlinks a{font-size:14px;color:var(--muted)}
 .navlinks a:hover{color:var(--teal)}
-.hero{
-  max-width:1160px;margin:auto;padding:100px 24px 85px;
-  text-align:center;
-}
-.tag{
-  display:inline-block;border:1px solid #24564f;
-  color:var(--teal);background:#102a2a;
-  padding:7px 14px;border-radius:30px;font-size:12px;
-  font-weight:700;letter-spacing:.7px;
-}
-h1{
-  font-size:clamp(42px,7vw,76px);line-height:1.08;
-  letter-spacing:-3px;margin:27px auto 22px;
-  max-width:850px;
-}
+.hero{max-width:1160px;margin:auto;padding:85px 24px;text-align:center}
+.tag{display:inline-block;border:1px solid #24564f;color:var(--teal);background:#102a2a;padding:7px 14px;border-radius:30px;font-size:12px;font-weight:700}
+h1{font-size:clamp(42px,7vw,72px);line-height:1.08;letter-spacing:-2px;margin:27px auto 22px;max-width:850px}
 h1 span{color:var(--teal)}
-.hero p{
-  color:var(--muted);font-size:17px;
-  max-width:650px;margin:0 auto 34px;
-}
-.scanbox{
-  max-width:680px;margin:0 auto;background:var(--panel);
-  border:1px solid var(--border);padding:9px;
-  border-radius:13px;display:flex;gap:10px;
-}
-.scanbox input{
-  flex:1;min-width:0;background:transparent;border:0;
-  outline:0;color:white;padding:13px;font-size:15px;
-}
-.scanbox button{
-  background:var(--teal);color:#06131a;border:0;
-  padding:13px 22px;border-radius:8px;font-weight:800;
-  cursor:pointer;
-}
-.scanbox button:hover{background:#6ce8d3}
-.notice{font-size:12px!important;margin:15px auto!important}
-.status{
-  max-width:680px;margin:18px auto 0;color:#f5c978;
-  font-size:13px;min-height:20px;
-}
-.preview{
-  max-width:900px;margin:15px auto 0;text-align:left;
-  background:#0d1726;border:1px solid var(--border);
-  border-radius:16px;padding:25px;
-}
-.preview-top{display:flex;justify-content:space-between;gap:15px}
-.preview h3{font-size:17px}
-.pill{
-  color:var(--teal);background:#12332f;
-  border-radius:20px;padding:5px 10px;font-size:11px;
-}
-.preview-grid{
-  display:grid;grid-template-columns:repeat(3,1fr);
-  gap:14px;margin-top:22px;
-}
-.metric{
-  border:1px solid var(--border);padding:18px;
-  border-radius:10px;background:#111d2d;
-}
-.metric strong{font-size:23px;display:block}
-.metric small{color:var(--muted)}
-section{max-width:1160px;margin:auto;padding:75px 24px}
-.section-heading{text-align:center;margin-bottom:42px}
-.section-heading h2{font-size:34px;letter-spacing:-1px}
+.hero>p{color:var(--muted);font-size:17px;max-width:650px;margin:0 auto 34px}
+.scanbox{max-width:680px;margin:auto;background:var(--panel);border:1px solid var(--border);padding:9px;border-radius:13px;display:flex;gap:10px}
+.scanbox input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:13px;font-size:15px}
+button{background:var(--teal);color:#06131a;border:0;padding:13px 22px;border-radius:8px;font-weight:800;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+.status{max-width:680px;margin:18px auto;color:var(--muted);font-size:13px;min-height:22px}
+.results{max-width:900px;margin:25px auto 0;text-align:left}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.metric,.issue{background:var(--panel);border:1px solid var(--border);padding:18px;border-radius:11px}
+.metric strong{display:block;font-size:26px}
+.metric small,.issue p{color:var(--muted)}
+.issue{margin-bottom:10px}
+.issue h3{font-size:15px;margin-bottom:5px}
+.issue .type{font-size:11px;color:var(--teal);text-transform:uppercase;font-weight:700}
+.section{max-width:1160px;margin:auto;padding:70px 24px}
+.section-heading{text-align:center;margin-bottom:40px}
+.section-heading h2{font-size:32px}
 .section-heading p{color:var(--muted);margin-top:10px}
-.features{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:18px;
-}
-.feature{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:13px;padding:25px;
-}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.feature{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:25px}
 .feature .symbol{font-size:25px;margin-bottom:15px}
 .feature h3{font-size:17px;margin-bottom:8px}
 .feature p{font-size:14px;color:var(--muted)}
-.about{
-  background:#0d1726;border-top:1px solid var(--border);
-  border-bottom:1px solid var(--border);
-}
+.about{background:#0d1726;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
 .about-inner{max-width:850px;margin:auto;text-align:center}
 .about-inner p{color:var(--muted);margin-top:14px}
-footer{
-  max-width:1160px;margin:auto;padding:30px 24px;
-  display:flex;justify-content:space-between;gap:15px;
-  color:var(--muted);font-size:13px;
-}
+footer{max-width:1160px;margin:auto;padding:30px 24px;display:flex;justify-content:space-between;gap:15px;color:var(--muted);font-size:13px}
 @media(max-width:700px){
-  .navlinks{gap:13px}
-  .navlinks a{font-size:12px}
-  .hero{padding-top:70px}
-  h1{letter-spacing:-1.5px}
-  .scanbox{flex-direction:column}
-  .scanbox button{width:100%}
-  .features{grid-template-columns:1fr}
-  .preview-grid{grid-template-columns:1fr}
-  footer{flex-direction:column}
+.navlinks{gap:12px}.navlinks a{font-size:12px}
+.hero{padding-top:65px}h1{letter-spacing:-1px}
+.scanbox{flex-direction:column}.scanbox button{width:100%}
+.features{grid-template-columns:1fr}
+.summary{grid-template-columns:1fr}
+footer{flex-direction:column}
 }
 </style>
 </head>
 <body>
 <nav>
-  <a class="logo" href="#">Access<span>Check</span></a>
-  <div class="navlinks">
-    <a href="#features">Features</a>
-    <a href="#about">About</a>
-    <a href="https://github.com/adin500/accesscheck" target="_blank">GitHub ↗</a>
-  </div>
+<a class="logo" href="#">Access<span>Check</span></a>
+<div class="navlinks">
+<a href="#features">Features</a>
+<a href="#about">About</a>
+<a href="https://github.com/adin500/accesscheck" target="_blank" rel="noopener">GitHub ↗</a>
+</div>
 </nav>
 
 <main>
-  <div class="hero">
-    <span class="tag">OPEN SOURCE · BUILT FOR THE WEB</span>
-    <h1>A more accessible web starts with <span>one check.</span></h1>
-    <p>
-      Discover website accessibility barriers, understand what needs fixing,
-      and help make the internet more inclusive for everyone.
-    </p>
+<div class="hero">
+<span class="tag">OPEN SOURCE · ACCESSIBILITY TOOL</span>
+<h1>A more accessible web starts with <span>one check.</span></h1>
+<p>Scan websites for common accessibility barriers. Understand the problems and discover what developers can improve.</p>
 
-    <form class="scanbox" id="scanForm">
-      <input id="websiteUrl" type="url"
-        placeholder="Enter a website URL (e.g. https://example.com)"
-        aria-label="Website URL" required>
-      <button type="submit">Check website ↗</button>
-    </form>
-    <div class="status" id="status" role="status">
-      The scanning engine is currently under development.
-    </div>
+<form class="scanbox" id="scanForm">
+<input id="websiteUrl" type="url" placeholder="https://example.com" aria-label="Website URL" required>
+<button id="scanButton" type="submit">Scan website ↗</button>
+</form>
 
-    <div class="preview">
-      <div class="preview-top">
-        <h3>Accessibility audit preview</h3>
-        <span class="pill">COMING SOON</span>
-      </div>
-      <div class="preview-grid">
-        <div class="metric">
-          <strong>—</strong><small>Accessibility score</small>
-        </div>
-        <div class="metric">
-          <strong>—</strong><small>Issues detected</small>
-        </div>
-        <div class="metric">
-          <strong>—</strong><small>Recommendations</small>
-        </div>
-      </div>
-    </div>
-  </div>
+<div class="status" id="status" role="status" aria-live="polite">Enter a public website URL to begin an audit.</div>
 
-  <section id="features">
-    <div class="section-heading">
-      <h2>Everything you need to find barriers</h2>
-      <p>Designed to make accessibility auditing easier to understand and act on.</p>
-    </div>
-    <div class="features">
-      <article class="feature">
-        <div class="symbol">⌕</div>
-        <h3>Website scanning</h3>
-        <p>Analyse web pages for common accessibility problems using established accessibility standards.</p>
-      </article>
-      <article class="feature">
-        <div class="symbol">◈</div>
-        <h3>Accessibility insights</h3>
-        <p>Understand issues such as missing image descriptions, contrast problems and form-label errors.</p>
-      </article>
-      <article class="feature">
-        <div class="symbol">↗</div>
-        <h3>Actionable guidance</h3>
-        <p>Get clear explanations and practical suggestions to help developers fix accessibility barriers.</p>
-      </article>
-      <article class="feature">
-        <div class="symbol">▤</div>
-        <h3>Audit reports</h3>
-        <p>Work towards downloadable reports that organise findings and recommendations in one place.</p>
-      </article>
-      <article class="feature">
-        <div class="symbol">⌘</div>
-        <h3>Developer-friendly</h3>
-        <p>Technical issue details designed to help developers understand and resolve problems.</p>
-      </article>
-      <article class="feature">
-        <div class="symbol">♡</div>
-        <h3>Open source</h3>
-        <p>Built in the open. Developers can contribute improvements and help make the web more inclusive.</p>
-      </article>
-    </div>
-  </section>
+<div class="results" id="results" hidden>
+<div class="summary">
+<div class="metric"><strong id="issueCount">0</strong><small>Issues detected</small></div>
+<div class="metric"><strong id="errorCount">0</strong><small>Errors detected</small></div>
+<div class="metric"><strong id="scanState">Done</strong><small>Scan status</small></div>
+</div>
+<h2 style="margin-bottom:15px">Audit findings</h2>
+<div id="issueList"></div>
+</div>
+</div>
 
-  <div class="about" id="about">
-    <section class="about-inner">
-      <h2>Accessibility is not optional.</h2>
-      <p>
-        Millions of people experience barriers while using websites.
-        AccessCheck aims to give developers a straightforward way to
-        identify accessibility issues and build better digital experiences.
-      </p>
-      <p>Built with the goal of supporting inclusive and accessible web development.</p>
-    </section>
-  </div>
+<section class="section" id="features">
+<div class="section-heading">
+<h2>Understand accessibility issues</h2>
+<p>Practical checks designed to help developers build better websites.</p>
+</div>
+<div class="features">
+<article class="feature"><div class="symbol">⌕</div><h3>Website scanning</h3><p>Run automated checks on publicly accessible web pages.</p></article>
+<article class="feature"><div class="symbol">◈</div><h3>Accessibility insights</h3><p>Identify missing image descriptions and form-label problems.</p></article>
+<article class="feature"><div class="symbol">↗</div><h3>Actionable guidance</h3><p>Understand detected issues and learn what needs improvement.</p></article>
+<article class="feature"><div class="symbol">▤</div><h3>Audit reports</h3><p>Future development: downloadable reports with organised findings.</p></article>
+<article class="feature"><div class="symbol">⌘</div><h3>Developer-friendly</h3><p>Technical findings designed to help developers resolve problems.</p></article>
+<article class="feature"><div class="symbol">♡</div><h3>Open source</h3><p>Contribute to a project working towards a more inclusive web.</p></article>
+</div>
+</section>
+
+<div class="about" id="about">
+<section class="section about-inner">
+<h2>Accessibility is not optional.</h2>
+<p>AccessCheck aims to make website accessibility easier to understand, test and improve.</p>
+<p>Automated checks are useful, but they cannot replace a complete manual accessibility audit.</p>
+</section>
+</div>
 </main>
 
 <footer>
-  <span>© 2026 AccessCheck · Open-source project</span>
-  <span>Building a web that works for everyone.</span>
+<span>© 2026 AccessCheck · Open-source project</span>
+<span>Building a web that works for everyone.</span>
 </footer>
 
 <script>
-document.getElementById("scanForm").addEventListener("submit", function(event) {
+const API_URL = "https://accesscheck-web.adhinmohammed1.workers.dev/api/scan";
+
+const form = document.getElementById("scanForm");
+const input = document.getElementById("websiteUrl");
+const button = document.getElementById("scanButton");
+const status = document.getElementById("status");
+const results = document.getElementById("results");
+const issueList = document.getElementById("issueList");
+
+form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const input = document.getElementById("websiteUrl");
-  const status = document.getElementById("status");
 
   if (!input.checkValidity()) {
     input.reportValidity();
     return;
   }
 
-  status.textContent =
-    "Thanks! The scanning engine is still under development. No audit has been performed.";
+  button.disabled = true;
+  button.textContent = "Scanning...";
+  status.textContent = "Analysing the website. Please wait...";
+  results.hidden = true;
+  issueList.replaceChildren();
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({url: input.value.trim()})
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "The scan could not be completed.");
+    }
+
+    document.getElementById("issueCount").textContent = data.summary.totalIssues;
+    document.getElementById("errorCount").textContent = data.summary.errors;
+    document.getElementById("scanState").textContent = "Complete";
+
+    if (data.issues.length === 0) {
+      const message = document.createElement("p");
+      message.textContent = "No issues were detected by the current checks. This does not guarantee full accessibility.";
+      message.className = "issue";
+      issueList.appendChild(message);
+    } else {
+      data.issues.forEach(issue => {
+        const card = document.createElement("article");
+        card.className = "issue";
+
+        const type = document.createElement("span");
+        type.className = "type";
+        type.textContent = issue.type;
+
+        const heading = document.createElement("h3");
+        heading.textContent = issue.message;
+
+        const element = document.createElement("p");
+        element.textContent = "Element: " + issue.element;
+
+        card.append(type, heading, element);
+        issueList.appendChild(card);
+      });
+    }
+
+    results.hidden = false;
+    status.textContent = "Scan completed for " + data.scannedUrl;
+
+  } catch (error) {
+    status.textContent = error.message +
+      " If this is a browser network error, the API may need CORS configuration.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Scan website ↗";
+  }
 });
 </script>
 </body>
