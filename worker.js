@@ -88,8 +88,10 @@ export default {
       const target = validateUrl(body.url);
 
       // DIAGNOSTICS: Check Cloudflare browser availability.
-      browserLimits = await puppeteer.limits(env.BROWSER);
-
+     browser = await puppeteer.connect({
+  browserWSEndpoint:
+    `wss://production-sfo.browserless.io?token=${encodeURIComponent(env.BROWSERLESS_TOKEN)}`
+});
       const diagnostics = {
         activeSessions: browserLimits.activeSessions?.length ?? null,
         maxConcurrentSessions: browserLimits.maxConcurrentSessions ?? null,
@@ -112,9 +114,7 @@ export default {
         }, 429);
       }
 
-      // Launch browser.
-     browserLimits = await puppeteer.limits();
-
+      // Launch browser
       const page = await browser.newPage();
 
       page.setDefaultNavigationTimeout(20000);
