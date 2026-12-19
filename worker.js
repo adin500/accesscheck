@@ -1,3 +1,4 @@
+
 import puppeteer from "puppeteer-core";
 import axe from "axe-core";
 
@@ -66,9 +67,12 @@ export default {
     }
 
     let browser;
-    let browserLimits = null;
 
     try {
+      if (!env.BROWSERLESS_TOKEN) {
+        throw new Error("Browser service is not configured.");
+      }
+
       const length = Number(request.headers.get("content-length") || 0);
 
       if (length > 10000) {
@@ -86,40 +90,18 @@ export default {
 
       const target = validateUrl(body.url);
 
-      // DIAGNOSTICS: Check Cloudflare browser availability.
-     browser = await puppeteer.connect({
-  browserWSEndpoint:
-    `wss://production-sfo.browserless.io?token=${encodeURIComponent(env.BROWSERLESS_TOKEN)}`
-});
-      const diagnostics = {
-        activeSessions: browserLimits.activeSessions?.length ?? null,
-        maxConcurrentSessions: browserLimits.maxConcurrentSessions ?? null,
-        allowedBrowserAcquisitions:
-          browserLimits.allowedBrowserAcquisitions ?? null,
-        timeUntilNextAllowedBrowserAcquisition:
-          browserLimits.timeUntilNextAllowedBrowserAcquisition ?? null
-      };
+      // Connect to Browserless remote Chrome.
+      browser = await puppeteer.connect({
+        browserWSEndpoint:
+          `wss://production-sfo.browserless.io?token=${encodeURIComponent(env.BROWSERLESS_TOKEN)}`
+      });
 
-      console.log("ACCESSCHECK BROWSER DIAGNOSTICS:", diagnostics);
-
-      if (
-        browserLimits.allowedBrowserAcquisitions === 0 ||
-        (browserLimits.timeUntilNextAllowedBrowserAcquisition ?? 0) > 0
-      ) {
-        return json({
-          success: false,
-          error: "Cloudflare is currently limiting new browser sessions.",
-          diagnostics
-        }, 429);
-      }
-
-      // Launch browser
       const page = await browser.newPage();
 
       page.setDefaultNavigationTimeout(20000);
       page.setDefaultTimeout(15000);
 
-      // Check browser requests and redirects.
+      // Intercept requests and reject disallowed destinations.
       await page.setRequestInterception(true);
 
       page.on("request", async (browserRequest) => {
@@ -227,33 +209,27 @@ export default {
       });
 
     } catch (error) {
-      const isRateLimit =
-        String(error.message).includes("429") ||
-        String(error.message).toLowerCase().includes("rate limit");
+      const message = error.message || "Unable to scan this website.";
 
-      console.error("ACCESSCHECK SCAN ERROR:", error);
+      console.error("ACCESSCHECK SCAN ERROR:", message);
+
+      const isRateLimit =
+        message.includes("429") ||
+        message.toLowerCase().includes("rate limit");
 
       return json({
         success: false,
         error: isRateLimit
-          ? "Cloudflare Browser Run rate limit reached."
-          : error.message || "Unable to scan this website.",
-        diagnostics: browserLimits ? {
-          activeSessions: browserLimits.activeSessions?.length ?? null,
-          maxConcurrentSessions: browserLimits.maxConcurrentSessions ?? null,
-          allowedBrowserAcquisitions:
-            browserLimits.allowedBrowserAcquisitions ?? null,
-          timeUntilNextAllowedBrowserAcquisition:
-            browserLimits.timeUntilNextAllowedBrowserAcquisition ?? null
-        } : null
+          ? "Browserless rate limit reached. Please try again later."
+          : message
       }, isRateLimit ? 429 : 400);
 
     } finally {
       if (browser) {
         try {
-          await browser.close();
+          await browser.disconnect();
         } catch (error) {
-          console.error("BROWSER CLEANUP ERROR:", error);
+          console.error("BROWSER DISCONNECT ERROR:", error);
         }
       }
     }
