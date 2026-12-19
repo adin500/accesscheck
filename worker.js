@@ -113,7 +113,7 @@ export default {
       }
 
       // Launch browser.
-      browser = await puppeteer.launch(env.BROWSER);
+     browserLimits = await puppeteer.limits();
 
       const page = await browser.newPage();
 
