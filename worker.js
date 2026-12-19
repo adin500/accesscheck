@@ -12,7 +12,7 @@ function validateUrl(value) {
   }
 
   if (!["http:", "https:"].includes(target.protocol)) {
-    throw new Error("Only HTTP and HTTPS websites are supported.");
+    throw new Error("Only HTTP and HTTPS URLs are supported.");
   }
 
   if (target.username || target.password) {
@@ -21,7 +21,6 @@ function validateUrl(value) {
 
   const host = target.hostname.toLowerCase();
 
-  // Block local, internal and IP-literal destinations.
   if (
     !host.includes(".") ||
     host === "localhost" ||
@@ -68,6 +67,7 @@ export default {
     }
 
     let browser;
+    let browserLimits = null;
 
     try {
       const length = Number(request.headers.get("content-length") || 0);
@@ -87,6 +87,32 @@ export default {
 
       const target = validateUrl(body.url);
 
+      // DIAGNOSTICS: Check Cloudflare browser availability.
+      browserLimits = await puppeteer.limits(env.BROWSER);
+
+      const diagnostics = {
+        activeSessions: browserLimits.activeSessions?.length ?? null,
+        maxConcurrentSessions: browserLimits.maxConcurrentSessions ?? null,
+        allowedBrowserAcquisitions:
+          browserLimits.allowedBrowserAcquisitions ?? null,
+        timeUntilNextAllowedBrowserAcquisition:
+          browserLimits.timeUntilNextAllowedBrowserAcquisition ?? null
+      };
+
+      console.log("ACCESSCHECK BROWSER DIAGNOSTICS:", diagnostics);
+
+      if (
+        browserLimits.allowedBrowserAcquisitions === 0 ||
+        (browserLimits.timeUntilNextAllowedBrowserAcquisition ?? 0) > 0
+      ) {
+        return json({
+          success: false,
+          error: "Cloudflare is currently limiting new browser sessions.",
+          diagnostics
+        }, 429);
+      }
+
+      // Launch browser.
       browser = await puppeteer.launch(env.BROWSER);
 
       const page = await browser.newPage();
@@ -94,7 +120,7 @@ export default {
       page.setDefaultNavigationTimeout(20000);
       page.setDefaultTimeout(15000);
 
-      // Check every browser request, including redirects.
+      // Check browser requests and redirects.
       await page.setRequestInterception(true);
 
       page.on("request", async (browserRequest) => {
@@ -129,12 +155,12 @@ export default {
         throw new Error("The URL did not return an HTML page.");
       }
 
-      // Inject axe-core into the rendered webpage.
+      // Inject axe-core.
       await page.addScriptTag({
         content: axe.source
       });
 
-      // Run accessibility checks.
+      // Run accessibility audit.
       const results = await page.evaluate(async () => {
         const result = await axe.run(document, {
           runOnly: {
@@ -188,7 +214,6 @@ export default {
       return json({
         success: true,
         scannedUrl: finalUrl.href,
-
         summary: {
           totalIssues: issues.length,
           errors,
@@ -196,27 +221,40 @@ export default {
           passes: results.passes,
           incomplete: results.incomplete
         },
-
         issues,
-
         engine: "axe-core",
-
         note:
           "Automated accessibility testing only. Manual testing is still required for a complete WCAG audit."
       });
 
     } catch (error) {
+      const isRateLimit =
+        String(error.message).includes("429") ||
+        String(error.message).toLowerCase().includes("rate limit");
+
+      console.error("ACCESSCHECK SCAN ERROR:", error);
+
       return json({
         success: false,
-        error: error.message || "Unable to scan this website."
-      }, 400);
+        error: isRateLimit
+          ? "Cloudflare Browser Run rate limit reached."
+          : error.message || "Unable to scan this website.",
+        diagnostics: browserLimits ? {
+          activeSessions: browserLimits.activeSessions?.length ?? null,
+          maxConcurrentSessions: browserLimits.maxConcurrentSessions ?? null,
+          allowedBrowserAcquisitions:
+            browserLimits.allowedBrowserAcquisitions ?? null,
+          timeUntilNextAllowedBrowserAcquisition:
+            browserLimits.timeUntilNextAllowedBrowserAcquisition ?? null
+        } : null
+      }, isRateLimit ? 429 : 400);
 
     } finally {
       if (browser) {
         try {
           await browser.close();
-        } catch {
-          // Ignore browser cleanup errors.
+        } catch (error) {
+          console.error("BROWSER CLEANUP ERROR:", error);
         }
       }
     }
