@@ -7,7 +7,7 @@ export default {
       return Response.json({
         worker: "AccessCheck",
         status: "running",
-        browserlessTokenDetected: Boolean(env.BROWSERLESS_TOKEN),
+      availableBindings: Object.keys(env),
         assetsAvailable: Boolean(env.ASSETS)
       });
     }
