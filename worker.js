@@ -1,142 +1,224 @@
 
+import puppeteer from "@cloudflare/puppeteer";
+import axe from "axe-core";
+
+function validateUrl(value) {
+  let target;
+
+  try {
+    target = new URL(value);
+  } catch {
+    throw new Error("Please enter a valid website URL.");
+  }
+
+  if (!["http:", "https:"].includes(target.protocol)) {
+    throw new Error("Only HTTP and HTTPS websites are supported.");
+  }
+
+  if (target.username || target.password) {
+    throw new Error("URLs containing login credentials are not allowed.");
+  }
+
+  const host = target.hostname.toLowerCase();
+
+  // Block local, internal and IP-literal destinations.
+  if (
+    !host.includes(".") ||
+    host === "localhost" ||
+    host.endsWith(".localhost") ||
+    host.endsWith(".local") ||
+    host.endsWith(".internal") ||
+    host.endsWith(".test") ||
+    host.endsWith(".invalid") ||
+    host.endsWith(".example") ||
+    host.includes(":") ||
+    /^\d{1,3}(\.\d{1,3}){3}$/.test(host) ||
+    /^\d+$/.test(host)
+  ) {
+    throw new Error("This hostname is not allowed.");
+  }
+
+  if (target.port && target.port !== "80" && target.port !== "443") {
+    throw new Error("Only standard HTTP and HTTPS ports are allowed.");
+  }
+
+  target.hash = "";
+  return target;
+}
+
+function json(data, status = 200) {
+  return Response.json(data, {
+    status,
+    headers: {
+      "Cache-Control": "no-store"
+    }
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname === "/api/scan") {
-      if (request.method !== "POST") {
-        return Response.json({ error: "Use POST." }, { status: 405 });
-      }
-
-      try {
-        const body = await request.json();
-        const target = new URL(body.url);
-
-        if (!["http:", "https:"].includes(target.protocol)) {
-          throw new Error("Only HTTP and HTTPS URLs are supported.");
-        }
-
-        if (
-          target.hostname === "localhost" ||
-          target.hostname.endsWith(".localhost") ||
-          target.hostname.endsWith(".local") ||
-          !target.hostname.includes(".")
-        ) {
-          throw new Error("This hostname is not allowed.");
-        }
-
-        const response = await fetch(target, {
-          headers: {
-            "User-Agent": "AccessCheck/1.0 Accessibility Audit"
-          },
-          redirect: "follow"
-        });
-
-        if (!response.ok) {
-          throw new Error(`Website returned HTTP ${response.status}.`);
-        }
-
-        const contentType = response.headers.get("content-type") || "";
-
-        if (!contentType.includes("text/html")) {
-          throw new Error("The URL did not return an HTML page.");
-        }
-
-        const issues = [];
-        const labelIds = new Set();
-        const controls = [];
-        let pageLanguage = false;
-
-        const addIssue = (type, message, element) => {
-          issues.push({ type, message, element });
-        };
-
-        const transformed = new HTMLRewriter()
-          .on("html", {
-            element(element) {
-              pageLanguage = !!element.getAttribute("lang");
-            }
-          })
-          .on("img", {
-            element(element) {
-              if (element.getAttribute("alt") === null) {
-                addIssue(
-                  "error",
-                  "Image is missing an alt attribute.",
-                  "img"
-                );
-              }
-            }
-          })
-          .on("label", {
-            element(element) {
-              const id = element.getAttribute("for");
-              if (id) labelIds.add(id);
-            }
-          })
-          .on("input, select, textarea", {
-            element(element) {
-              const type = (element.getAttribute("type") || "").toLowerCase();
-
-              if (type === "hidden" || type === "submit" || type === "button") {
-                return;
-              }
-
-              controls.push({
-                id: element.getAttribute("id"),
-                ariaLabel: element.getAttribute("aria-label"),
-                ariaLabelledby: element.getAttribute("aria-labelledby"),
-                tag: element.tagName
-              });
-            }
-          })
-          .transform(response);
-
-        await transformed.text();
-
-        if (!pageLanguage) {
-          addIssue(
-            "error",
-            "The HTML page is missing a language declaration.",
-            "html"
-          );
-        }
-
-        for (const control of controls) {
-          if (
-            !control.ariaLabel &&
-            !control.ariaLabelledby &&
-            (!control.id || !labelIds.has(control.id))
-          ) {
-            addIssue(
-              "error",
-              "Form control may be missing an accessible label.",
-              control.tag
-            );
-          }
-        }
-
-        const errors = issues.filter(i => i.type === "error").length;
-
-        return Response.json({
-          success: true,
-          scannedUrl: target.href,
-          summary: {
-            totalIssues: issues.length,
-            errors
-          },
-          issues,
-          note: "Initial automated checks only. This is not a complete WCAG audit."
-        });
-
-      } catch (error) {
-        return Response.json({
-          success: false,
-          error: error.message || "Unable to scan this website."
-        }, { status: 400 });
-      }
+    if (url.pathname !== "/api/scan") {
+      return env.ASSETS.fetch(request);
     }
 
-    return env.ASSETS.fetch(request);
+    if (request.method !== "POST") {
+      return json({ success: false, error: "Use POST." }, 405);
+    }
+
+    let browser;
+
+    try {
+      const length = Number(request.headers.get("content-length") || 0);
+
+      if (length > 10000) {
+        throw new Error("Request is too large.");
+      }
+
+      const body = await request.json();
+
+      if (
+        typeof body.url !== "string" ||
+        body.url.length > 2048
+      ) {
+        throw new Error("Please provide a valid website URL.");
+      }
+
+      const target = validateUrl(body.url);
+
+      browser = await puppeteer.launch(env.BROWSER);
+
+      const page = await browser.newPage();
+
+      page.setDefaultNavigationTimeout(20000);
+      page.setDefaultTimeout(15000);
+
+      // Check every browser request, including redirects.
+      await page.setRequestInterception(true);
+
+      page.on("request", async (browserRequest) => {
+        try {
+          validateUrl(browserRequest.url());
+          await browserRequest.continue();
+        } catch {
+          await browserRequest.abort();
+        }
+      });
+
+      const response = await page.goto(target.href, {
+        waitUntil: "domcontentloaded",
+        timeout: 20000
+      });
+
+      if (!response) {
+        throw new Error("The website did not return a response.");
+      }
+
+      if (!response.ok()) {
+        throw new Error(
+          `Website returned HTTP ${response.status()}.`
+        );
+      }
+
+      const finalUrl = validateUrl(page.url());
+
+      const contentType = response.headers()["content-type"] || "";
+
+      if (!contentType.includes("text/html")) {
+        throw new Error("The URL did not return an HTML page.");
+      }
+
+      // Inject axe-core into the rendered webpage.
+      await page.addScriptTag({
+        content: axe.source
+      });
+
+      // Run accessibility checks.
+      const results = await page.evaluate(async () => {
+        const result = await axe.run(document, {
+          runOnly: {
+            type: "tag",
+            values: [
+              "wcag2a",
+              "wcag2aa",
+              "wcag21a",
+              "wcag21aa",
+              "wcag22aa",
+              "best-practice"
+            ]
+          }
+        });
+
+        return {
+          violations: result.violations,
+          passes: result.passes.length,
+          incomplete: result.incomplete.length
+        };
+      });
+
+      const issues = results.violations.map((violation) => ({
+        type: violation.impact || "moderate",
+        impact: violation.impact,
+        message: violation.help,
+        description: violation.description,
+        helpUrl: violation.helpUrl,
+        element:
+          violation.nodes[0]?.target?.join(", ") || "Unknown element",
+        tags: violation.tags,
+        affectedElements: violation.nodes.length,
+        nodes: violation.nodes.map((node) => ({
+          element: node.target.join(", "),
+          html: node.html,
+          failureSummary: node.failureSummary
+        }))
+      }));
+
+      const errors = issues.filter(
+        issue =>
+          issue.impact === "critical" ||
+          issue.impact === "serious"
+      ).length;
+
+      const affectedElements = issues.reduce(
+        (total, issue) => total + issue.affectedElements,
+        0
+      );
+
+      return json({
+        success: true,
+        scannedUrl: finalUrl.href,
+
+        summary: {
+          totalIssues: issues.length,
+          errors,
+          affectedElements,
+          passes: results.passes,
+          incomplete: results.incomplete
+        },
+
+        issues,
+
+        engine: "axe-core",
+
+        note:
+          "Automated accessibility testing only. Manual testing is still required for a complete WCAG audit."
+      });
+
+    } catch (error) {
+      return json({
+        success: false,
+        error: error.message || "Unable to scan this website."
+      }, 400);
+
+    } finally {
+      if (browser) {
+        try {
+          await browser.close();
+        } catch {
+          // Ignore browser cleanup errors.
+        }
+      }
+    }
   }
 };
