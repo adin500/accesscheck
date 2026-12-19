@@ -1,0 +1,9 @@
+{
+  "name": "accesscheck",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@cloudflare/puppeteer": "^1.0.0",
+    "axe-core": "^4.10.3"
+  }
+}
