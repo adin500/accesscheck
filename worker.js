@@ -1,5 +1,4 @@
-
-import puppeteer from "@cloudflare/puppeteer";
+import puppeteer from "puppeteer-core";
 import axe from "axe-core";
 
 function validateUrl(value) {
