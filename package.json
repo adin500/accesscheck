@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "@cloudflare/puppeteer": "^1.0.0",
+    "puppeteer-core": "^24.0.0",
     "axe-core": "^4.10.3"
   }
 }
