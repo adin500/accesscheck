@@ -65,7 +65,6 @@ function validateTarget(value) {
 
 async function startScan(request, env) {
   const body = await request.json();
-
   const targetUrl = validateTarget(body.target_url);
   const requestId = body.request_id;
 
@@ -76,13 +75,18 @@ async function startScan(request, env) {
     return json({ success: false, error: "Invalid request ID." }, 400);
   }
 
-  if (!env.GITHUB_TOKEN) {
-    return json({ success: false, error: "GitHub token is not configured." }, 500);
+  const token = env.ACCESSCHECK_GITHUB_TOKEN;
+
+  if (!token) {
+    return json({
+      success: false,
+      error: "ACCESSCHECK_GITHUB_TOKEN is missing from this Worker deployment."
+    }, 500);
   }
 
   const response = await githubRequest(
     `/repos/${GITHUB_OWNER}/${GITHUB_REPO}/actions/workflows/${WORKFLOW_FILE}/dispatches`,
-    env.GITHUB_TOKEN,
+    token,
     {
       method: "POST",
       body: JSON.stringify({
@@ -97,6 +101,7 @@ async function startScan(request, env) {
 
   if (!response.ok) {
     const detail = await response.text();
+
     return json({
       success: false,
       error: "GitHub could not start the scan.",
@@ -115,20 +120,29 @@ async function startScan(request, env) {
 async function checkStatus(request, env) {
   const requestId = new URL(request.url).searchParams.get("request_id");
 
-  if (
-    !requestId ||
-    !/^[a-f0-9-]{36}$/i.test(requestId)
-  ) {
+  if (!requestId || !/^[a-f0-9-]{36}$/i.test(requestId)) {
     return json({ success: false, error: "Invalid request ID." }, 400);
+  }
+
+  const token = env.ACCESSCHECK_GITHUB_TOKEN;
+
+  if (!token) {
+    return json({
+      success: false,
+      error: "ACCESSCHECK_GITHUB_TOKEN is missing from this Worker deployment."
+    }, 500);
   }
 
   const runsResponse = await githubRequest(
     `/repos/${GITHUB_OWNER}/${GITHUB_REPO}/actions/workflows/${WORKFLOW_FILE}/runs?event=workflow_dispatch&branch=main&per_page=20`,
-    env.GITHUB_TOKEN
+    token
   );
 
   if (!runsResponse.ok) {
-    return json({ success: false, error: "Could not check scan status." }, 502);
+    return json({
+      success: false,
+      error: "Could not check scan status."
+    }, 502);
   }
 
   const runsData = await runsResponse.json();
@@ -164,7 +178,7 @@ async function checkStatus(request, env) {
     return json({
       success: true,
       status: "processing",
-      message: "Scan finished. Waiting for the report to become available."
+      message: "Scan finished. Waiting for the report."
     });
   }
 
@@ -183,6 +197,15 @@ export default {
     const url = new URL(request.url);
 
     try {
+      if (url.pathname === "/api/diagnostic" && request.method === "GET") {
+        return json({
+          success: true,
+          worker: "accesscheck-web",
+          newSecretAvailable: Boolean(env.ACCESSCHECK_GITHUB_TOKEN),
+          oldSecretAvailable: Boolean(env.GITHUB_TOKEN)
+        });
+      }
+
       if (url.pathname === "/api/scan" && request.method === "POST") {
         return await startScan(request, env);
       }
@@ -192,7 +215,10 @@ export default {
       }
 
       if (url.pathname.startsWith("/api/")) {
-        return json({ success: false, error: "API endpoint not found." }, 404);
+        return json({
+          success: false,
+          error: "API endpoint not found."
+        }, 404);
       }
 
       return env.ASSETS.fetch(request);
