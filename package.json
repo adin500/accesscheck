@@ -1,9 +1,14 @@
+
 {
   "name": "accesscheck",
   "version": "1.0.0",
   "private": true,
+  "description": "Open-source website accessibility auditing platform",
+  "scripts": {
+    "scan": "node scanner.mjs"
+  },
   "dependencies": {
-    "puppeteer-core": "^24.0.0",
-    "axe-core": "^4.10.3"
+    "axe-core": "^4.10.3",
+    "playwright": "^1.57.0"
   }
 }
