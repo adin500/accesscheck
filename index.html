@@ -125,7 +125,8 @@ footer{flex-direction:column}
 </footer>
 
 <script>
-const API_URL = "https://accesscheck-web.adhinmohammed1.workers.dev/api/scan";
+
+const API_BASE = "https://accesscheck-web.adhinmohammed1.workers.dev/api";
 
 const form = document.getElementById("scanForm");
 const input = document.getElementById("websiteUrl");
@@ -134,7 +135,85 @@ const status = document.getElementById("status");
 const results = document.getElementById("results");
 const issueList = document.getElementById("issueList");
 
-form.addEventListener("submit", async (event) => {
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+function showReport(report) {
+  document.getElementById("issueCount").textContent =
+    report.summary.totalIssues;
+
+  document.getElementById("errorCount").textContent =
+    report.summary.affectedElements;
+
+  document.getElementById("scanState").textContent =
+    report.success ? "Complete" : "Failed";
+
+  issueList.replaceChildren();
+
+  if (!report.success) {
+    const message = document.createElement("p");
+    message.className = "issue";
+    message.textContent = report.error || "The scan failed.";
+    issueList.appendChild(message);
+    results.hidden = false;
+    return;
+  }
+
+  if (!report.issues.length) {
+    const message = document.createElement("p");
+    message.className = "issue";
+    message.textContent =
+      "No issues detected by automated checks. Manual testing is still required.";
+    issueList.appendChild(message);
+  }
+
+  report.issues.forEach(issue => {
+    const card = document.createElement("article");
+    card.className = "issue";
+
+    const type = document.createElement("span");
+    type.className = "type";
+    type.textContent =
+      `${issue.impact || "Unknown"} · ${issue.id}`;
+
+    const heading = document.createElement("h3");
+    heading.textContent = issue.message;
+
+    const description = document.createElement("p");
+    description.textContent = issue.description || "";
+
+    const count = document.createElement("p");
+    count.textContent =
+      `Affected elements: ${issue.affectedElements}`;
+
+    card.append(type, heading, description, count);
+
+    issue.elements.forEach(element => {
+      const detail = document.createElement("p");
+      detail.textContent =
+        `Selector: ${element.selector.join(", ")}\n` +
+        (element.failureSummary || "");
+      detail.style.whiteSpace = "pre-wrap";
+      detail.style.marginTop = "12px";
+      card.appendChild(detail);
+    });
+
+    const help = document.createElement("a");
+    help.href = issue.helpUrl;
+    help.target = "_blank";
+    help.rel = "noopener noreferrer";
+    help.textContent = "How to fix this issue ↗";
+    help.style.color = "#35d6bd";
+    help.style.display = "inline-block";
+    help.style.marginTop = "12px";
+
+    card.appendChild(help);
+    issueList.appendChild(card);
+  });
+
+  results.hidden = false;
+}
+
+form.addEventListener("submit", async event => {
   event.preventDefault();
 
   if (!input.checkValidity()) {
@@ -144,63 +223,78 @@ form.addEventListener("submit", async (event) => {
 
   button.disabled = true;
   button.textContent = "Scanning...";
-  status.textContent = "Analysing the website. Please wait...";
   results.hidden = true;
   issueList.replaceChildren();
 
   try {
-    const response = await fetch(API_URL, {
+    const requestId = crypto.randomUUID();
+
+    status.textContent = "Starting accessibility scan...";
+
+    const startResponse = await fetch(`${API_BASE}/scan`, {
       method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({url: input.value.trim()})
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        target_url: input.value.trim(),
+        request_id: requestId
+      })
     });
 
-    const data = await response.json();
+    const startData = await startResponse.json();
 
-    if (!response.ok || !data.success) {
-      throw new Error(data.error || "The scan could not be completed.");
+    if (!startResponse.ok || !startData.success) {
+      throw new Error(startData.error || "Could not start scan.");
     }
 
-    document.getElementById("issueCount").textContent = data.summary.totalIssues;
-    document.getElementById("errorCount").textContent = data.summary.errors;
-    document.getElementById("scanState").textContent = "Complete";
+    let completed = false;
 
-    if (data.issues.length === 0) {
-      const message = document.createElement("p");
-      message.textContent = "No issues were detected by the current checks. This does not guarantee full accessibility.";
-      message.className = "issue";
-      issueList.appendChild(message);
-    } else {
-      data.issues.forEach(issue => {
-        const card = document.createElement("article");
-        card.className = "issue";
+    for (let attempt = 0; attempt < 90; attempt++) {
+      await sleep(5000);
 
-        const type = document.createElement("span");
-        type.className = "type";
-        type.textContent = issue.type;
+      status.textContent =
+        "Scanning website with Playwright and axe-core...";
 
-        const heading = document.createElement("h3");
-        heading.textContent = issue.message;
+      const response = await fetch(
+        `${API_BASE}/status?request_id=${encodeURIComponent(requestId)}`
+      );
 
-        const element = document.createElement("p");
-        element.textContent = "Element: " + issue.element;
+      const data = await response.json();
 
-        card.append(type, heading, element);
-        issueList.appendChild(card);
-      });
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || "Could not retrieve scan status.");
+      }
+
+      if (data.status === "completed") {
+        if (!data.report.success) {
+          throw new Error(data.report.error || "The scan failed.");
+        }
+
+        showReport(data.report);
+        status.textContent =
+          "Scan completed for " + data.report.scannedUrl;
+
+        completed = true;
+        break;
+      }
+
+      status.textContent =
+        data.message || "Your scan is running. Please wait...";
     }
 
-    results.hidden = false;
-    status.textContent = "Scan completed for " + data.scannedUrl;
+    if (!completed) {
+      throw new Error(
+        "The scan is taking longer than expected. Please check again shortly."
+      );
+    }
 
   } catch (error) {
-    status.textContent = error.message +
-      " If this is a browser network error, the API may need CORS configuration.";
+    status.textContent = error.message;
   } finally {
     button.disabled = false;
     button.textContent = "Scan website ↗";
   }
 });
+
 </script>
 </body>
 </html>
