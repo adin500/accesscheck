@@ -1,0 +1,291 @@
+{
+  "success": true,
+  "scannedUrl": "https://www.bestfreestreaming.org/",
+  "pageTitle": "Best free streaming sites - BestFreeStreaming.org",
+  "scannedAt": "2026-12-20T16:41:47.614Z",
+  "engine": "axe-core",
+  "summary": {
+    "totalIssues": 3,
+    "critical": 0,
+    "serious": 3,
+    "moderate": 0,
+    "minor": 0,
+    "affectedElements": 30,
+    "passes": 41,
+    "incomplete": 1,
+    "inapplicable": 48
+  },
+  "issues": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "message": "Elements must meet minimum color contrast ratio thresholds",
+      "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+      "tags": [
+        "cat.color",
+        "wcag2aa",
+        "wcag143",
+        "TTv5",
+        "TT13.c",
+        "EN-301-549",
+        "EN-9.1.4.3",
+        "ACT",
+        "RGAAv4",
+        "RGAA-3.2.1"
+      ],
+      "affectedElements": 2,
+      "elements": [
+        {
+          "selector": [
+            ".btn-link"
+          ],
+          "html": "<button type=\"button\" class=\"btn btn-link align-baseline border-0 p-0\" data-bs-toggle=\"modal\" data-bs-target=\"#shareModal\">share this page</button>",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.2 (foreground color: #9966ff, background color: #efefef, font size: 10.0pt (13.3333px), font weight: bold). Expected contrast ratio of 4.5:1"
+        },
+        {
+          "selector": [
+            ".bg-blue"
+          ],
+          "html": "<a class=\"btn bg-blue\" href=\"/submit\">\n\t\t<i class=\"bfs-submit\"></i> Submit site\n\t</a>",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.86 (foreground color: #5e81f5, background color: #282d3e, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+        }
+      ]
+    },
+    {
+      "id": "link-in-text-block",
+      "impact": "serious",
+      "message": "Links must be distinguishable without relying on color",
+      "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/link-in-text-block?application=axeAPI",
+      "tags": [
+        "cat.color",
+        "wcag2a",
+        "wcag141",
+        "TTv5",
+        "TT13.a",
+        "EN-301-549",
+        "EN-9.1.4.1",
+        "RGAAv4",
+        "RGAA-10.6.1"
+      ],
+      "affectedElements": 7,
+      "elements": [
+        {
+          "selector": [
+            "li:nth-child(1) > a[href$=\"report\"]"
+          ],
+          "html": "<a href=\"/report\">this form</a>",
+          "failureSummary": "Fix any of the following:\n  The link has insufficient color contrast of 2.79:1 with the surrounding text. (Minimum contrast is 3:1, link text: #9966ff, surrounding text: #e0e0e0)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+        },
+        {
+          "selector": [
+            "a[href$=\"adblockplus.org/\"]"
+          ],
+          "html": "<a href=\"https://adblockplus.org/\" target=\"_blank\" rel=\"noopener noreferrer\">Adblock Plus</a>",
+          "failureSummary": "Fix any of the following:\n  The link has insufficient color contrast of 2.79:1 with the surrounding text. (Minimum contrast is 3:1, link text: #9966ff, surrounding text: #e0e0e0)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+        },
+        {
+          "selector": [
+            "a[href$=\"ublockorigin.com/\"]"
+          ],
+          "html": "<a href=\"https://ublockorigin.com/\" target=\"_blank\" rel=\"noopener noreferrer\">uBlock Origin</a>",
+          "failureSummary": "Fix any of the following:\n  The link has insufficient color contrast of 2.79:1 with the surrounding text. (Minimum contrast is 3:1, link text: #9966ff, surrounding text: #e0e0e0)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+        },
+        {
+          "selector": [
+            "li:nth-child(1) > a[href$=\"app\"]"
+          ],
+          "html": "<a href=\"https://duckduckgo.com/app\" target=\"_blank\" rel=\"noopener noreferrer\">DuckDuckGo browser</a>",
+          "failureSummary": "Fix any of the following:\n  The link has insufficient color contrast of 2.79:1 with the surrounding text. (Minimum contrast is 3:1, link text: #9966ff, surrounding text: #e0e0e0)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+        },
+        {
+          "selector": [
+            "a[href$=\"brave.com/\"]"
+          ],
+          "html": "<a href=\"https://brave.com/\" target=\"_blank\" rel=\"noopener noreferrer\">Brave browser</a>",
+          "failureSummary": "Fix any of the following:\n  The link has insufficient color contrast of 2.79:1 with the surrounding text. (Minimum contrast is 3:1, link text: #9966ff, surrounding text: #e0e0e0)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+        },
+        {
+          "selector": [
+            "li:nth-child(2) > a[rel=\"noopener noreferrer\"][target=\"_blank\"]:nth-child(3)"
+          ],
+          "html": "<a href=\"https://play.google.com/store/apps/details?id=com.tcl.browser\" target=\"_blank\" rel=\"noopener noreferrer\">BrowseHere</a>",
+          "failureSummary": "Fix any of the following:\n  The link has insufficient color contrast of 2.79:1 with the surrounding text. (Minimum contrast is 3:1, link text: #9966ff, surrounding text: #e0e0e0)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+        },
+        {
+          "selector": [
+            "a[href$=\"transmissionbt.com/\"]"
+          ],
+          "html": "<a href=\"https://transmissionbt.com/\" target=\"_blank\" rel=\"noopener noreferrer\">transmission</a>",
+          "failureSummary": "Fix any of the following:\n  The link has insufficient color contrast of 2.79:1 with the surrounding text. (Minimum contrast is 3:1, link text: #9966ff, surrounding text: #e0e0e0)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+        }
+      ]
+    },
+    {
+      "id": "target-size",
+      "impact": "serious",
+      "message": "All touch targets must be 24px large, or leave sufficient space",
+      "description": "Ensure touch targets have sufficient size and space",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=axeAPI",
+      "tags": [
+        "cat.sensory-and-visual-cues",
+        "wcag22aa",
+        "wcag258",
+        "EN-301-549v4",
+        "EN-9.2.5.8"
+      ],
+      "affectedElements": 21,
+      "elements": [
+        {
+          "selector": [
+            ".fs-3"
+          ],
+          "html": "<button class=\"btn fs-3 border-2 header-menu-button\" style=\"color: #e0e0e0; background-color: #1e1e1e; border-color: transparent;\" type=\"button\" data-bs-toggle=\"dropdown\" aria-expanded=\"false\" aria-label=\"Menu\">",
+          "failureSummary": "Fix any of the following:\n  Target has insufficient size (29px by 21px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 23px instead of at least 24px."
+        },
+        {
+          "selector": [
+            ".dropdown-item[href$=\"movies\"]"
+          ],
+          "html": "<a class=\"dropdown-item \" href=\"/sites/movies\"><img src=\"/static/images/icons/movies.svg\" alt=\"\">Movies</a>",
+          "failureSummary": "Fix any of the following:\n  Target has insufficient size (1309px by 21px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 18px instead of at least 24px."
+        },
+        {
+          "selector": [
+            ".dropdown-item[href$=\"tv-shows\"]"
+          ],
+          "html": "<a class=\"dropdown-item \" href=\"/sites/tv-shows\"><img src=\"/static/images/icons/tv-shows.svg\" alt=\"\">Tv shows</a>",
+          "failureSummary": "Fix any of the following:\n  Target has insufficient size (1309px by 21px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 18px instead of at least 24px."
+        },
+        {
+          "selector": [
+            ".dropdown-item[href$=\"anime\"]"
+          ],
+          "html": "<a class=\"dropdown-item \" href=\"/sites/anime\"><img src=\"/static/images/icons/anime.svg\" alt=\"\">Anime</a>",
+          "failureSummary": "Fix any of the following:\n  Target has insufficient size (1309px by 21px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 18px instead of at least 24px."
+        },
+        {
+          "selector": [
+            ".dropdown-item[href$=\"sports\"]"
+          ],
+          "html": "<a class=\"dropdown-item \" href=\"/sites/sports\"><img src=\"/static/images/icons/sports.svg\" alt=\"\">Sports</a>",
+          "failureSummary": "Fix any of the following:\n  Target has insufficient size (1309px by 21px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 18px instead of at least 24px."
+        },
+        {
+          "selector": [
+            ".dropdown-item[href$=\"torrent\"]"
+          ],
+          "html": "<a class=\"dropdown-item \" href=\"/sites/torrent\"><img src=\"/static/images/icons/torrent.svg\" alt=\"\">Torrent</a>",
+          "failureSummary": "Fix any of the following:\n  Target has insufficient size (1309px by 21px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 18px instead of at least 24px."
+        },
+        {
+          "selector": [
+            ".dropdown-item[href=\"/sites/indexes\"]"
+          ],
+          "html": "<a class=\"dropdown-item \" href=\"/sites/indexes\"><img src=\"/static/images/icons/indexes.svg\" alt=\"\">Indexes</a>",
+          "failureSummary": "Fix any of the following:\n  Target has insufficient size (1309px by 21px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 18px instead of at least 24px."
+        },
+        {
+          "selector": [
+            ".text-reset[href$=\"movies\"]"
+          ],
+          "html": "<a class=\"text-reset\" href=\"/sites/movies\">Movies</a>",
+          "failureSummary": "Fix any of the following:\n  Target has insufficient size (47px by 20px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 18.8px instead of at least 24px."
+        },
+        {
+          "selector": [
+            ".text-reset[href$=\"tv-shows\"]"
+          ],
+          "html": "<a class=\"text-reset\" href=\"/sites/tv-shows\">Tv shows</a>",
+          "failureSummary": "Fix any of the following:\n  Target has insufficient size (62px by 20px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 18.8px instead of at least 24px."
+        },
+        {
+          "selector": [
+            ".text-reset[href$=\"anime\"]"
+          ],
+          "html": "<a class=\"text-reset\" href=\"/sites/anime\">Anime</a>",
+          "failureSummary": "Fix any of the following:\n  Target has insufficient size (44px by 20px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 16px instead of at least 24px."
+        },
+        {
+          "selector": [
+            ".text-reset[href$=\"sports\"]"
+          ],
+          "html": "<a class=\"text-reset\" href=\"/sites/sports\">Sports</a>",
+          "failureSummary": "Fix any of the following:\n  Target has insufficient size (46px by 20px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 16px instead of at least 24px."
+        },
+        {
+          "selector": [
+            ".text-reset[href$=\"torrent\"]"
+          ],
+          "html": "<a class=\"text-reset\" href=\"/sites/torrent\">Torrent</a>",
+          "failureSummary": "Fix any of the following:\n  Target has insufficient size (54px by 20px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 16px instead of at least 24px."
+        },
+        {
+          "selector": [
+            ".text-reset[href=\"/sites/indexes\"]"
+          ],
+          "html": "<a class=\"text-reset\" href=\"/sites/indexes\">Indexes</a>",
+          "failureSummary": "Fix any of the following:\n  Target has insufficient size (52px by 20px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 16px instead of at least 24px."
+        },
+        {
+          "selector": [
+            ".text-reset[href=\"/\"]"
+          ],
+          "html": "<a class=\"text-reset\" href=\"/\">Homepage</a>",
+          "failureSummary": "Fix any of the following:\n  Target has insufficient size (76px by 20px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 17.4px instead of at least 24px."
+        },
+        {
+          "selector": [
+            "a[href$=\"sites\"]"
+          ],
+          "html": "<a class=\"text-reset\" href=\"/sites\">Browse sites</a>",
+          "failureSummary": "Fix any of the following:\n  Target has insufficient size (87px by 20px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 16px instead of at least 24px."
+        },
+        {
+          "selector": [
+            "a[href$=\"contact\"]"
+          ],
+          "html": "<a class=\"text-reset\" href=\"/contact\">Contact/FAQ</a>",
+          "failureSummary": "Fix any of the following:\n  Target has insufficient size (89px by 20px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 16px instead of at least 24px."
+        },
+        {
+          "selector": [
+            ".text-reset[href$=\"submit\"]"
+          ],
+          "html": "<a class=\"text-reset\" href=\"/submit\">Submit site</a>",
+          "failureSummary": "Fix any of the following:\n  Target has insufficient size (79px by 20px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 16.2px instead of at least 24px."
+        },
+        {
+          "selector": [
+            ".text-reset[href$=\"report\"]"
+          ],
+          "html": "<a class=\"text-reset\" href=\"/report\">Report ads</a>",
+          "failureSummary": "Fix any of the following:\n  Target has insufficient size (75px by 20px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 16.2px instead of at least 24px."
+        },
+        {
+          "selector": [
+            "a[href$=\"status\"]"
+          ],
+          "html": "<a class=\"text-reset\" href=\"/status\">Uptime status</a>",
+          "failureSummary": "Fix any of the following:\n  Target has insufficient size (99px by 20px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 20px instead of at least 24px."
+        },
+        {
+          "selector": [
+            "a[href$=\"terms\"]"
+          ],
+          "html": "<a class=\"text-reset\" href=\"/terms\">Terms of use</a>",
+          "failureSummary": "Fix any of the following:\n  Target has insufficient size (88px by 20px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 16.4px instead of at least 24px."
+        },
+        {
+          "selector": [
+            "a[href$=\"privacy\"]"
+          ],
+          "html": "<a class=\"text-reset\" href=\"/privacy\">Privacy policy</a>",
+          "failureSummary": "Fix any of the following:\n  Target has insufficient size (93px by 20px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 16.4px instead of at least 24px."
+        }
+      ]
+    }
+  ],
+  "note": "Automated accessibility testing only. Manual testing is required for a complete WCAG assessment."
+}
