@@ -1,0 +1,148 @@
+{
+  "success": true,
+  "scannedUrl": "https://www.bestfreestreaming.org/",
+  "pageTitle": "Best free streaming sites - BestFreeStreaming.org",
+  "scannedAt": "2026-12-20T16:27:12.258Z",
+  "engine": "axe-core",
+  "summary": {
+    "totalIssues": 2,
+    "critical": 0,
+    "serious": 2,
+    "moderate": 0,
+    "minor": 0,
+    "affectedElements": 12,
+    "passes": 42,
+    "incomplete": 0,
+    "inapplicable": 48
+  },
+  "issues": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "message": "Elements must meet minimum color contrast ratio thresholds",
+      "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+      "tags": [
+        "cat.color",
+        "wcag2aa",
+        "wcag143",
+        "TTv5",
+        "TT13.c",
+        "EN-301-549",
+        "EN-9.1.4.3",
+        "ACT",
+        "RGAAv4",
+        "RGAA-3.2.1"
+      ],
+      "affectedElements": 5,
+      "elements": [
+        {
+          "selector": [
+            ".mb-0"
+          ],
+          "html": "<p class=\"small text-center text-body-tertiary mb-0\">Last updated: 19 Dec 2026</p>",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.2 (foreground color: #7e8082, background color: #1e1e1e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+        },
+        {
+          "selector": [
+            ".bg-blue"
+          ],
+          "html": "<a class=\"btn bg-blue\" href=\"/submit\">\n\t\t<i class=\"bfs-submit\"></i> Submit site\n\t</a>",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.86 (foreground color: #5e81f5, background color: #282d3e, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+        },
+        {
+          "selector": [
+            ".mb-2.text-body-tertiary.small"
+          ],
+          "html": "<p class=\"text-body-tertiary small mb-2\">Disclaimer: This site does not host or embed any media files and is not affiliated with third-party services. Links are provided for informational purposes only.</p>",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.2 (foreground color: #7e8082, background color: #1e1e1e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+        },
+        {
+          "selector": [
+            "a[href$=\"terms\"]"
+          ],
+          "html": "<a class=\"text-reset\" href=\"/terms\">Terms of use</a>",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.2 (foreground color: #7e8082, background color: #1e1e1e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+        },
+        {
+          "selector": [
+            "a[href$=\"privacy\"]"
+          ],
+          "html": "<a class=\"text-reset\" href=\"/privacy\">Privacy policy</a>",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.2 (foreground color: #7e8082, background color: #1e1e1e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+        }
+      ]
+    },
+    {
+      "id": "link-in-text-block",
+      "impact": "serious",
+      "message": "Links must be distinguishable without relying on color",
+      "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/link-in-text-block?application=axeAPI",
+      "tags": [
+        "cat.color",
+        "wcag2a",
+        "wcag141",
+        "TTv5",
+        "TT13.a",
+        "EN-301-549",
+        "EN-9.1.4.1",
+        "RGAAv4",
+        "RGAA-10.6.1"
+      ],
+      "affectedElements": 7,
+      "elements": [
+        {
+          "selector": [
+            "li:nth-child(1) > a[href$=\"report\"]"
+          ],
+          "html": "<a href=\"/report\">this form</a>",
+          "failureSummary": "Fix any of the following:\n  The link has insufficient color contrast of 2.79:1 with the surrounding text. (Minimum contrast is 3:1, link text: #9966ff, surrounding text: #e0e0e0)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+        },
+        {
+          "selector": [
+            "a[href$=\"adblockplus.org/\"]"
+          ],
+          "html": "<a href=\"https://adblockplus.org/\" target=\"_blank\" rel=\"noopener noreferrer\">Adblock Plus</a>",
+          "failureSummary": "Fix any of the following:\n  The link has insufficient color contrast of 2.79:1 with the surrounding text. (Minimum contrast is 3:1, link text: #9966ff, surrounding text: #e0e0e0)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+        },
+        {
+          "selector": [
+            "a[href$=\"ublockorigin.com/\"]"
+          ],
+          "html": "<a href=\"https://ublockorigin.com/\" target=\"_blank\" rel=\"noopener noreferrer\">uBlock Origin</a>",
+          "failureSummary": "Fix any of the following:\n  The link has insufficient color contrast of 2.79:1 with the surrounding text. (Minimum contrast is 3:1, link text: #9966ff, surrounding text: #e0e0e0)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+        },
+        {
+          "selector": [
+            "li:nth-child(1) > a[href$=\"app\"]"
+          ],
+          "html": "<a href=\"https://duckduckgo.com/app\" target=\"_blank\" rel=\"noopener noreferrer\">DuckDuckGo browser</a>",
+          "failureSummary": "Fix any of the following:\n  The link has insufficient color contrast of 2.79:1 with the surrounding text. (Minimum contrast is 3:1, link text: #9966ff, surrounding text: #e0e0e0)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+        },
+        {
+          "selector": [
+            "a[href$=\"brave.com/\"]"
+          ],
+          "html": "<a href=\"https://brave.com/\" target=\"_blank\" rel=\"noopener noreferrer\">Brave browser</a>",
+          "failureSummary": "Fix any of the following:\n  The link has insufficient color contrast of 2.79:1 with the surrounding text. (Minimum contrast is 3:1, link text: #9966ff, surrounding text: #e0e0e0)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+        },
+        {
+          "selector": [
+            "li:nth-child(2) > a[rel=\"noopener noreferrer\"][target=\"_blank\"]:nth-child(3)"
+          ],
+          "html": "<a href=\"https://play.google.com/store/apps/details?id=com.tcl.browser\" target=\"_blank\" rel=\"noopener noreferrer\">BrowseHere</a>",
+          "failureSummary": "Fix any of the following:\n  The link has insufficient color contrast of 2.79:1 with the surrounding text. (Minimum contrast is 3:1, link text: #9966ff, surrounding text: #e0e0e0)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+        },
+        {
+          "selector": [
+            "a[href$=\"transmissionbt.com/\"]"
+          ],
+          "html": "<a href=\"https://transmissionbt.com/\" target=\"_blank\" rel=\"noopener noreferrer\">transmission</a>",
+          "failureSummary": "Fix any of the following:\n  The link has insufficient color contrast of 2.79:1 with the surrounding text. (Minimum contrast is 3:1, link text: #9966ff, surrounding text: #e0e0e0)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+        }
+      ]
+    }
+  ],
+  "note": "Automated accessibility testing only. Manual testing is required for a complete WCAG assessment."
+}
