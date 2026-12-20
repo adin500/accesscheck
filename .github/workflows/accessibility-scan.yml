@@ -1,11 +1,17 @@
 
 name: AccessCheck Accessibility Scan
 
+run-name: AccessCheck scan ${{ inputs.request_id }}
+
 on:
   workflow_dispatch:
     inputs:
       target_url:
         description: Website URL to audit
+        required: true
+        type: string
+      request_id:
+        description: Unique scan request ID
         required: true
         type: string
 
