@@ -35,6 +35,9 @@ jobs:
       - name: Install dependencies
         run: npm install --no-save playwright axe-core
 
+      - name: Run security tests
+        run: npm test
+
       - name: Install browser
         run: npx playwright install --with-deps chromium
 
