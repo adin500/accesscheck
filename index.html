@@ -6,126 +6,322 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="AccessCheck — open-source website accessibility auditing.">
 <title>AccessCheck — Website Accessibility Scanner</title>
+
 <style>
 :root {
-  --bg:#080f1c;--panel:#101b2c;--border:#223149;
-  --text:#edf4fc;--muted:#91a1b7;--teal:#35d6bd;
+  --bg:#080f1c;
+  --panel:#101b2c;
+  --border:#223149;
+  --text:#edf4fc;
+  --muted:#aab9cc;
+  --teal:#35d6bd;
+  --red:#ff7777;
+  --amber:#ffc46b;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
-nav{height:76px;display:flex;align-items:center;justify-content:space-between;max-width:1160px;margin:auto;padding:0 24px}
+body{
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.6
+}
+nav{
+  min-height:76px;display:flex;align-items:center;
+  justify-content:space-between;max-width:1160px;
+  margin:auto;padding:12px 24px
+}
 .logo{font-size:22px;font-weight:800;letter-spacing:-.8px}
 .logo span{color:var(--teal)}
 .navlinks{display:flex;gap:25px}
-a{color:inherit;text-decoration:none}
-.navlinks a{font-size:14px;color:var(--muted)}
+a{color:inherit}
+.navlinks a{
+  font-size:14px;color:var(--muted);
+  text-decoration:underline;text-underline-offset:4px
+}
 .navlinks a:hover{color:var(--teal)}
-.hero{max-width:1160px;margin:auto;padding:85px 24px;text-align:center}
-.tag{display:inline-block;border:1px solid #24564f;color:var(--teal);background:#102a2a;padding:7px 14px;border-radius:30px;font-size:12px;font-weight:700}
-h1{font-size:clamp(42px,7vw,72px);line-height:1.08;letter-spacing:-2px;margin:27px auto 22px;max-width:850px}
+.hero{
+  max-width:1160px;margin:auto;padding:85px 24px;
+  text-align:center
+}
+.tag{
+  display:inline-block;border:1px solid #24564f;
+  color:var(--teal);background:#102a2a;
+  padding:7px 14px;border-radius:30px;
+  font-size:12px;font-weight:700
+}
+h1{
+  font-size:clamp(42px,7vw,72px);line-height:1.08;
+  letter-spacing:-2px;margin:27px auto 22px;
+  max-width:850px
+}
 h1 span{color:var(--teal)}
-.hero>p{color:var(--muted);font-size:17px;max-width:650px;margin:0 auto 34px}
-.scanbox{max-width:680px;margin:auto;background:var(--panel);border:1px solid var(--border);padding:9px;border-radius:13px;display:flex;gap:10px}
-.scanbox input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:13px;font-size:15px}
-button{background:var(--teal);color:#06131a;border:0;padding:13px 22px;border-radius:8px;font-weight:800;cursor:pointer}
+.hero>p{
+  color:var(--muted);font-size:17px;
+  max-width:650px;margin:0 auto 34px
+}
+.scanbox{
+  max-width:680px;margin:auto;background:var(--panel);
+  border:1px solid var(--border);padding:9px;
+  border-radius:13px;display:flex;gap:10px
+}
+.scanbox input{
+  flex:1;min-width:0;background:transparent;
+  border:0;outline:0;color:white;padding:13px;font-size:15px
+}
+button{
+  background:var(--teal);color:#06131a;border:0;
+  padding:13px 22px;border-radius:8px;
+  font-weight:800;cursor:pointer
+}
 button:disabled{opacity:.55;cursor:wait}
-.status{max-width:680px;margin:18px auto;color:var(--muted);font-size:13px;min-height:22px}
-.results{max-width:900px;margin:25px auto 0;text-align:left}
-.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
-.metric,.issue{background:var(--panel);border:1px solid var(--border);padding:18px;border-radius:11px}
+button:focus-visible,input:focus-visible,a:focus-visible{
+  outline:3px solid #ffffff;outline-offset:3px
+}
+.status{
+  max-width:680px;margin:18px auto;color:var(--muted);
+  font-size:13px;min-height:22px
+}
+.results{
+  max-width:900px;margin:25px auto 0;text-align:left
+}
+.summary{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:12px;margin-bottom:25px
+}
+.metric,.issue{
+  background:var(--panel);border:1px solid var(--border);
+  padding:18px;border-radius:11px
+}
 .metric strong{display:block;font-size:26px}
 .metric small,.issue p{color:var(--muted)}
-.issue{margin-bottom:10px}
-.issue h3{font-size:15px;margin-bottom:5px}
-.issue .type{font-size:11px;color:var(--teal);text-transform:uppercase;font-weight:700}
-.section{max-width:1160px;margin:auto;padding:70px 24px}
+.results-heading{margin-bottom:15px;font-size:22px}
+.issue{margin-bottom:14px}
+.issue h3{font-size:17px;margin:5px 0 8px}
+.issue .type{
+  font-size:11px;color:var(--teal);
+  text-transform:uppercase;font-weight:800;letter-spacing:.6px
+}
+.issue-description{margin-bottom:12px}
+.issue-count{font-size:13px;margin-bottom:12px}
+.severity{
+  display:inline-block;padding:4px 9px;border-radius:20px;
+  font-size:11px;font-weight:800;text-transform:uppercase;
+  margin-bottom:8px
+}
+.severity.serious,.severity.critical{
+  color:#ffb1b1;background:#45212a
+}
+.severity.moderate{color:#ffd28d;background:#44351e}
+.severity.minor{color:#b8d6ff;background:#1c3452}
+.severity.unknown{color:#d0d9e5;background:#263448}
+
+.finding{
+  border:1px solid var(--border);border-radius:9px;
+  padding:14px;margin-top:13px;background:#0b1524
+}
+.finding-title{font-size:13px;font-weight:700;margin-bottom:8px}
+.finding p{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.finding code,.fix-panel code{
+  color:#b8d9ff;background:#1b2b40;
+  padding:2px 5px;border-radius:4px;overflow-wrap:anywhere
+}
+.contrast-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:10px;margin:12px 0
+}
+.color-card{
+  border:1px solid var(--border);border-radius:8px;
+  overflow:hidden;background:#101b2c
+}
+.color-swatch{height:48px}
+.color-info{padding:9px}
+.color-info strong{display:block;font-size:12px}
+.color-info small{font-size:11px;color:var(--muted)}
+.ratio-line{
+  display:flex;flex-wrap:wrap;gap:8px;
+  align-items:center;margin:10px 0;font-size:13px
+}
+.ratio-value{font-weight:800;color:var(--red)}
+.ratio-pass{color:var(--teal)}
+.fix-panel{
+  margin-top:12px;border:1px solid #28594f;
+  background:#102520;border-radius:9px;padding:14px
+}
+.fix-panel h4{font-size:14px;color:#80e6c9;margin-bottom:7px}
+.fix-panel p{font-size:13px;margin-bottom:10px}
+.code-line{
+  display:flex;align-items:center;gap:8px;
+  flex-wrap:wrap;margin-top:10px
+}
+.code-line pre{
+  flex:1;min-width:180px;overflow-x:auto;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+  padding:10px;background:#081a1b;
+  border:1px solid #28594f;border-radius:7px;
+  color:#c5f5e8;font-size:12px
+}
+.copy-button{
+  padding:9px 12px;background:#35d6bd;
+  color:#06131a;font-size:12px
+}
+.fix-note{
+  color:#b9d4ca!important;font-size:12px!important;
+  margin-top:9px
+}
+.help-link{
+  display:inline-block;color:#65e5cf;
+  text-decoration:underline;text-underline-offset:4px;
+  font-size:13px;font-weight:700;margin-top:14px
+}
+.help-link:hover{color:white}
+.section{
+  max-width:1160px;margin:auto;padding:70px 24px
+}
 .section-heading{text-align:center;margin-bottom:40px}
 .section-heading h2{font-size:32px}
 .section-heading p{color:var(--muted);margin-top:10px}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.feature{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:25px}
+.features{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:18px
+}
+.feature{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:13px;padding:25px
+}
 .feature .symbol{font-size:25px;margin-bottom:15px}
 .feature h3{font-size:17px;margin-bottom:8px}
 .feature p{font-size:14px;color:var(--muted)}
-.about{background:#0d1726;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.about{
+  background:#0d1726;border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border)
+}
 .about-inner{max-width:850px;margin:auto;text-align:center}
 .about-inner p{color:var(--muted);margin-top:14px}
-footer{max-width:1160px;margin:auto;padding:30px 24px;display:flex;justify-content:space-between;gap:15px;color:var(--muted);font-size:13px}
+footer{
+  max-width:1160px;margin:auto;padding:30px 24px;
+  display:flex;justify-content:space-between;
+  gap:15px;color:var(--muted);font-size:13px
+}
+.empty-report{
+  padding:20px;border:1px solid var(--border);
+  background:var(--panel);border-radius:10px
+}
 @media(max-width:700px){
-.navlinks{gap:12px}.navlinks a{font-size:12px}
-.hero{padding-top:65px}h1{letter-spacing:-1px}
-.scanbox{flex-direction:column}.scanbox button{width:100%}
-.features{grid-template-columns:1fr}
-.summary{grid-template-columns:1fr}
-footer{flex-direction:column}
+  .navlinks{gap:12px}
+  .navlinks a{font-size:12px}
+  .hero{padding-top:65px}
+  h1{letter-spacing:-1px}
+  .scanbox{flex-direction:column}
+  .scanbox button{width:100%}
+  .features,.summary{grid-template-columns:1fr}
+  .contrast-grid{grid-template-columns:1fr}
+  footer{flex-direction:column}
 }
 </style>
 </head>
+
 <body>
 <nav>
-<a class="logo" href="#">Access<span>Check</span></a>
-<div class="navlinks">
-<a href="#features">Features</a>
-<a href="#about">About</a>
-<a href="https://github.com/adin500/accesscheck" target="_blank" rel="noopener">GitHub ↗</a>
-</div>
+  <a class="logo" href="#">Access<span>Check</span></a>
+  <div class="navlinks">
+    <a href="#features">Features</a>
+    <a href="#about">About</a>
+    <a href="https://github.com/adin500/accesscheck"
+       target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+  </div>
 </nav>
 
 <main>
 <div class="hero">
-<span class="tag">OPEN SOURCE · ACCESSIBILITY TOOL</span>
-<h1>A more accessible web starts with <span>one check.</span></h1>
-<p>Scan websites for common accessibility barriers. Understand the problems and discover what developers can improve.</p>
+  <span class="tag">OPEN SOURCE · ACCESSIBILITY TOOL</span>
+  <h1>A more accessible web starts with <span>one check.</span></h1>
+  <p>Scan websites for common accessibility barriers. Understand the problems and discover what developers can improve.</p>
 
-<form class="scanbox" id="scanForm">
-<input id="websiteUrl" type="url" placeholder="https://example.com" aria-label="Website URL" required>
-<button id="scanButton" type="submit">Scan website ↗</button>
-</form>
+  <form class="scanbox" id="scanForm">
+    <input id="websiteUrl" type="url"
+      placeholder="https://example.com"
+      aria-label="Website URL" required>
+    <button id="scanButton" type="submit">Scan website ↗</button>
+  </form>
 
-<div class="status" id="status" role="status" aria-live="polite">Enter a public website URL to begin an audit.</div>
+  <div class="status" id="status" role="status" aria-live="polite">
+    Enter a public website URL to begin an audit.
+  </div>
 
-<div class="results" id="results" hidden>
-<div class="summary">
-<div class="metric"><strong id="issueCount">0</strong><small>Issues detected</small></div>
-<div class="metric"><strong id="errorCount">0</strong><small>Errors detected</small></div>
-<div class="metric"><strong id="scanState">Done</strong><small>Scan status</small></div>
-</div>
-<h2 style="margin-bottom:15px">Audit findings</h2>
-<div id="issueList"></div>
-</div>
+  <div class="results" id="results" hidden>
+    <div class="summary">
+      <div class="metric">
+        <strong id="issueCount">0</strong>
+        <small>Issues detected</small>
+      </div>
+      <div class="metric">
+        <strong id="errorCount">0</strong>
+        <small>Affected elements</small>
+      </div>
+      <div class="metric">
+        <strong id="scanState">Done</strong>
+        <small>Scan status</small>
+      </div>
+    </div>
+
+    <h2 class="results-heading">Audit findings</h2>
+    <div id="issueList"></div>
+  </div>
 </div>
 
 <section class="section" id="features">
-<div class="section-heading">
-<h2>Understand accessibility issues</h2>
-<p>Practical checks designed to help developers build better websites.</p>
-</div>
-<div class="features">
-<article class="feature"><div class="symbol">⌕</div><h3>Website scanning</h3><p>Run automated checks on publicly accessible web pages.</p></article>
-<article class="feature"><div class="symbol">◈</div><h3>Accessibility insights</h3><p>Identify missing image descriptions and form-label problems.</p></article>
-<article class="feature"><div class="symbol">↗</div><h3>Actionable guidance</h3><p>Understand detected issues and learn what needs improvement.</p></article>
-<article class="feature"><div class="symbol">▤</div><h3>Audit reports</h3><p>Future development: downloadable reports with organised findings.</p></article>
-<article class="feature"><div class="symbol">⌘</div><h3>Developer-friendly</h3><p>Technical findings designed to help developers resolve problems.</p></article>
-<article class="feature"><div class="symbol">♡</div><h3>Open source</h3><p>Contribute to a project working towards a more inclusive web.</p></article>
-</div>
+  <div class="section-heading">
+    <h2>Understand accessibility issues</h2>
+    <p>Practical checks designed to help developers build better websites.</p>
+  </div>
+  <div class="features">
+    <article class="feature">
+      <div class="symbol">⌕</div>
+      <h3>Website scanning</h3>
+      <p>Run automated checks on publicly accessible web pages.</p>
+    </article>
+    <article class="feature">
+      <div class="symbol">◈</div>
+      <h3>Accessibility insights</h3>
+      <p>Identify missing image descriptions and form-label problems.</p>
+    </article>
+    <article class="feature">
+      <div class="symbol">↗</div>
+      <h3>Actionable guidance</h3>
+      <p>Understand detected issues and learn what needs improvement.</p>
+    </article>
+    <article class="feature">
+      <div class="symbol">▤</div>
+      <h3>Audit reports</h3>
+      <p>Review organised accessibility findings and suggested fixes.</p>
+    </article>
+    <article class="feature">
+      <div class="symbol">⌘</div>
+      <h3>Developer-friendly</h3>
+      <p>Technical findings designed to help developers resolve problems.</p>
+    </article>
+    <article class="feature">
+      <div class="symbol">♡</div>
+      <h3>Open source</h3>
+      <p>Contribute to a project working towards a more inclusive web.</p>
+    </article>
+  </div>
 </section>
 
 <div class="about" id="about">
-<section class="section about-inner">
-<h2>Accessibility is not optional.</h2>
-<p>AccessCheck aims to make website accessibility easier to understand, test and improve.</p>
-<p>Automated checks are useful, but they cannot replace a complete manual accessibility audit.</p>
-</section>
+  <section class="section about-inner">
+    <h2>Accessibility is not optional.</h2>
+    <p>AccessCheck aims to make website accessibility easier to understand, test and improve.</p>
+    <p>Automated checks are useful, but they cannot replace a complete manual accessibility audit.</p>
+  </section>
 </div>
 </main>
 
 <footer>
-<span>© 2026 AccessCheck · Open-source project</span>
-<span>Building a web that works for everyone.</span>
+  <span>© 2026 AccessCheck · Open-source project</span>
+  <span>Building a web that works for everyone.</span>
 </footer>
 
 <script>
-
 const API_BASE = "https://accesscheck-web.adhinmohammed1.workers.dev/api";
 
 const form = document.getElementById("scanForm");
@@ -137,12 +333,242 @@ const issueList = document.getElementById("issueList");
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+function contrastRatio(hex1, hex2) {
+  function luminance(hex) {
+    const clean = hex.replace("#", "");
+    const rgb = [0, 2, 4].map(i =>
+      parseInt(clean.substring(i, i + 2), 16) / 255
+    );
+
+    const channels = rgb.map(v =>
+      v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+    );
+
+    return 0.2126 * channels[0] +
+      0.7152 * channels[1] +
+      0.0722 * channels[2];
+  }
+
+  const a = luminance(hex1);
+  const b = luminance(hex2);
+
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+function blendColor(hex, target, amount) {
+  const source = hex.replace("#", "");
+  const destination = target.replace("#", "");
+
+  const result = [0, 2, 4].map(i => {
+    const a = parseInt(source.substring(i, i + 2), 16);
+    const b = parseInt(destination.substring(i, i + 2), 16);
+    return Math.round(a + (b - a) * amount)
+      .toString(16).padStart(2, "0");
+  });
+
+  return "#" + result.join("");
+}
+
+function suggestTextColor(foreground, background, required) {
+  if (contrastRatio(foreground, background) >= required) {
+    return foreground;
+  }
+
+  const black = "#000000";
+  const white = "#ffffff";
+
+  const target = contrastRatio(white, background) >=
+    contrastRatio(black, background) ? white : black;
+
+  let low = 0;
+  let high = 1;
+  let answer = target;
+
+  for (let i = 0; i < 24; i++) {
+    const mid = (low + high) / 2;
+    const candidate = blendColor(foreground, target, mid);
+
+    if (contrastRatio(candidate, background) >= required) {
+      answer = candidate;
+      high = mid;
+    } else {
+      low = mid;
+    }
+  }
+
+  return answer;
+}
+
+function parseContrastDetails(text) {
+  const ratioMatch = text.match(
+    /insufficient color contrast of\s*([\d.]+)/
+  );
+
+  const foregroundMatch = text.match(
+    /foreground color:\s*(#[0-9a-f]{6})/i
+  );
+
+  const backgroundMatch = text.match(
+    /background color:\s*(#[0-9a-f]{6})/i
+  );
+
+  const requiredMatch = text.match(
+    /Expected contrast ratio of\s*([\d.]+)/
+  );
+
+  if (!ratioMatch || !foregroundMatch || !backgroundMatch) {
+    return null;
+  }
+
+  const foreground = foregroundMatch[1];
+  const background = backgroundMatch[1];
+  const required = requiredMatch ? Number(requiredMatch[1]) : 4.5;
+
+  const suggested = suggestTextColor(
+    foreground,
+    background,
+    required
+  );
+
+  return {
+    actual: Number(ratioMatch[1]),
+    required,
+    foreground,
+    background,
+    suggested,
+    suggestedRatio: contrastRatio(suggested, background)
+  };
+}
+
+function createText(tag, className, value) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  element.textContent = value || "";
+  return element;
+}
+
+async function copyText(value, buttonElement) {
+  try {
+    await navigator.clipboard.writeText(value);
+    buttonElement.textContent = "Copied!";
+  } catch {
+    buttonElement.textContent = "Copy unavailable";
+  }
+
+  setTimeout(() => {
+    buttonElement.textContent = "Copy CSS";
+  }, 1800);
+}
+
+function createFixPanel(title, description, css, note) {
+  const panel = document.createElement("section");
+  panel.className = "fix-panel";
+
+  panel.appendChild(createText("h4", "", title));
+  panel.appendChild(createText("p", "", description));
+
+  const line = document.createElement("div");
+  line.className = "code-line";
+
+  const code = document.createElement("pre");
+  code.textContent = css;
+
+  const copy = createText("button", "copy-button", "Copy CSS");
+  copy.type = "button";
+  copy.addEventListener("click", () => copyText(css, copy));
+
+  line.append(code, copy);
+  panel.appendChild(line);
+
+  if (note) {
+    panel.appendChild(createText("p", "fix-note", note));
+  }
+
+  return panel;
+}
+
+function createContrastPanel(details) {
+  const panel = document.createElement("section");
+  panel.className = "finding";
+
+  panel.appendChild(createText(
+    "div", "finding-title", "Colour contrast analysis"
+  ));
+
+  const grid = document.createElement("div");
+  grid.className = "contrast-grid";
+
+  const colours = [
+    ["Current text", details.foreground],
+    ["Background", details.background],
+    ["Suggested text", details.suggested]
+  ];
+
+  colours.forEach(([label, color]) => {
+    const card = document.createElement("div");
+    card.className = "color-card";
+
+    const swatch = document.createElement("div");
+    swatch.className = "color-swatch";
+    swatch.style.backgroundColor = color;
+
+    const info = document.createElement("div");
+    info.className = "color-info";
+    info.appendChild(createText("strong", "", label));
+    info.appendChild(createText("small", "", color.toUpperCase()));
+
+    card.append(swatch, info);
+    grid.appendChild(card);
+  });
+
+  panel.appendChild(grid);
+
+  const ratio = document.createElement("div");
+  ratio.className = "ratio-line";
+
+  ratio.appendChild(createText(
+    "span", "", `Current: ${details.actual.toFixed(2)}:1`
+  ));
+
+  ratio.appendChild(createText(
+    "span", "", `Required: ${details.required.toFixed(2)}:1`
+  ));
+
+  const suggestedRatio = createText(
+    "strong", "ratio-pass",
+    `Suggested: ${details.suggestedRatio.toFixed(2)}:1`
+  );
+
+  ratio.appendChild(suggestedRatio);
+  panel.appendChild(ratio);
+
+  panel.appendChild(createFixPanel(
+    "Suggested CSS correction",
+    "This replacement text colour is calculated against the reported background colour.",
+    `color: ${details.suggested};`,
+    "Apply this to the affected text selector, then rerun the scan. Verify the actual rendered element, especially if opacity, gradients or overlays are involved."
+  ));
+
+  return panel;
+}
+
+function createLinkFixPanel() {
+  return createFixPanel(
+    "Make links visually distinguishable",
+    "Add an underline so users can identify links without depending on colour alone.",
+    `a {\n  text-decoration: underline;\n  text-underline-offset: 3px;\n}`,
+    "Apply this to the affected links or an appropriate scoped selector. Check the final rendered contrast and link appearance."
+  );
+}
+
 function showReport(report) {
+  const summary = report.summary || {};
+
   document.getElementById("issueCount").textContent =
-    report.summary.totalIssues;
+    summary.totalIssues ?? report.issues?.length ?? 0;
 
   document.getElementById("errorCount").textContent =
-    report.summary.affectedElements;
+    summary.affectedElements ?? 0;
 
   document.getElementById("scanState").textContent =
     report.success ? "Complete" : "Failed";
@@ -150,63 +576,113 @@ function showReport(report) {
   issueList.replaceChildren();
 
   if (!report.success) {
-    const message = document.createElement("p");
-    message.className = "issue";
-    message.textContent = report.error || "The scan failed.";
-    issueList.appendChild(message);
+    issueList.appendChild(createText(
+      "p", "empty-report", report.error || "The scan failed."
+    ));
     results.hidden = false;
     return;
   }
 
-  if (!report.issues.length) {
-    const message = document.createElement("p");
-    message.className = "issue";
-    message.textContent =
-      "No issues detected by automated checks. Manual testing is still required.";
-    issueList.appendChild(message);
+  const issues = Array.isArray(report.issues) ? report.issues : [];
+
+  if (!issues.length) {
+    issueList.appendChild(createText(
+      "p",
+      "empty-report",
+      "No issues detected by automated checks. Manual testing is still required."
+    ));
   }
 
-  report.issues.forEach(issue => {
+  issues.forEach(issue => {
     const card = document.createElement("article");
     card.className = "issue";
 
-    const type = document.createElement("span");
-    type.className = "type";
-    type.textContent =
-      `${issue.impact || "Unknown"} · ${issue.id}`;
+    const impact = (issue.impact || "unknown").toLowerCase();
 
-    const heading = document.createElement("h3");
-    heading.textContent = issue.message;
+    card.appendChild(createText(
+      "span",
+      `severity ${["critical","serious","moderate","minor"].includes(impact) ? impact : "unknown"}`,
+      impact
+    ));
 
-    const description = document.createElement("p");
-    description.textContent = issue.description || "";
+    card.appendChild(createText(
+      "div",
+      "type",
+      issue.id || "Accessibility finding"
+    ));
 
-    const count = document.createElement("p");
-    count.textContent =
-      `Affected elements: ${issue.affectedElements}`;
+    card.appendChild(createText(
+      "h3",
+      "",
+      issue.message || issue.help || "Accessibility issue"
+    ));
 
-    card.append(type, heading, description, count);
+    card.appendChild(createText(
+      "p",
+      "issue-description",
+      issue.description || ""
+    ));
 
-    issue.elements.forEach(element => {
-      const detail = document.createElement("p");
-      detail.textContent =
-        `Selector: ${element.selector.join(", ")}\n` +
-        (element.failureSummary || "");
-      detail.style.whiteSpace = "pre-wrap";
-      detail.style.marginTop = "12px";
+    card.appendChild(createText(
+      "p",
+      "issue-count",
+      `Affected elements: ${issue.affectedElements ?? issue.nodes?.length ?? 0}`
+    ));
+
+    const elements = issue.elements || issue.nodes || [];
+
+    elements.forEach(element => {
+      const detail = document.createElement("section");
+      detail.className = "finding";
+
+      const selector = Array.isArray(element.selector)
+        ? element.selector.join(", ")
+        : Array.isArray(element.target)
+          ? element.target.join(", ")
+          : element.selector || "Selector unavailable";
+
+      detail.appendChild(createText(
+        "div", "finding-title", "Affected element"
+      ));
+
+      detail.appendChild(createText(
+        "p", "", `Selector: ${selector}`
+      ));
+
+      const failure = element.failureSummary ||
+        element.any?.map(x => x.message).join("\n") ||
+        element.all?.map(x => x.message).join("\n") ||
+        "";
+
+      if (failure) {
+        detail.appendChild(createText("p", "", failure));
+      }
+
+      const contrast = issue.id === "color-contrast"
+        ? parseContrastDetails(failure)
+        : null;
+
+      if (contrast) {
+        detail.appendChild(createContrastPanel(contrast));
+      }
+
+      if (issue.id === "link-in-text-block") {
+        detail.appendChild(createLinkFixPanel());
+      }
+
       card.appendChild(detail);
     });
 
-    const help = document.createElement("a");
-    help.href = issue.helpUrl;
-    help.target = "_blank";
-    help.rel = "noopener noreferrer";
-    help.textContent = "How to fix this issue ↗";
-    help.style.color = "#35d6bd";
-    help.style.display = "inline-block";
-    help.style.marginTop = "12px";
+    if (issue.helpUrl) {
+      const help = document.createElement("a");
+      help.className = "help-link";
+      help.href = issue.helpUrl;
+      help.target = "_blank";
+      help.rel = "noopener noreferrer";
+      help.textContent = "Read WCAG fixing guidance ↗";
+      card.appendChild(help);
+    }
 
-    card.appendChild(help);
     issueList.appendChild(card);
   });
 
@@ -261,17 +737,22 @@ form.addEventListener("submit", async event => {
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        throw new Error(data.error || "Could not retrieve scan status.");
+        throw new Error(
+          data.error || "Could not retrieve scan status."
+        );
       }
 
       if (data.status === "completed") {
-        if (!data.report.success) {
-          throw new Error(data.report.error || "The scan failed.");
+        if (!data.report?.success) {
+          throw new Error(
+            data.report?.error || "The scan failed."
+          );
         }
 
         showReport(data.report);
+
         status.textContent =
-          "Scan completed for " + data.report.scannedUrl;
+          "Scan completed for " + (data.report.scannedUrl || input.value);
 
         completed = true;
         break;
@@ -294,7 +775,6 @@ form.addEventListener("submit", async event => {
     button.textContent = "Scan website ↗";
   }
 });
-
 </script>
 </body>
 </html>
