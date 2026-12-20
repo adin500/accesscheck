@@ -114,7 +114,6 @@ button:focus-visible,input:focus-visible,a:focus-visible{
 .severity.moderate{color:#ffd28d;background:#44351e}
 .severity.minor{color:#b8d6ff;background:#1c3452}
 .severity.unknown{color:#d0d9e5;background:#263448}
-
 .finding{
   border:1px solid var(--border);border-radius:9px;
   padding:14px;margin-top:13px;background:#0b1524
@@ -168,6 +167,13 @@ button:focus-visible,input:focus-visible,a:focus-visible{
   color:#b9d4ca!important;font-size:12px!important;
   margin-top:9px
 }
+.selector-list{
+  margin:8px 0 12px 18px;
+  color:var(--muted);
+  font-size:12px;
+  overflow-wrap:anywhere
+}
+.selector-list li{margin:4px 0}
 .help-link{
   display:inline-block;color:#65e5cf;
   text-decoration:underline;text-underline-offset:4px;
@@ -362,6 +368,7 @@ function blendColor(hex, target, amount) {
   const result = [0, 2, 4].map(i => {
     const a = parseInt(source.substring(i, i + 2), 16);
     const b = parseInt(destination.substring(i, i + 2), 16);
+
     return Math.round(a + (b - a) * amount)
       .toString(16).padStart(2, "0");
   });
@@ -370,7 +377,9 @@ function blendColor(hex, target, amount) {
 }
 
 function suggestTextColor(foreground, background, required) {
-  if (contrastRatio(foreground, background) >= required) {
+  const safetyTarget = required + 0.1;
+
+  if (contrastRatio(foreground, background) >= safetyTarget) {
     return foreground;
   }
 
@@ -384,11 +393,11 @@ function suggestTextColor(foreground, background, required) {
   let high = 1;
   let answer = target;
 
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 32; i++) {
     const mid = (low + high) / 2;
     const candidate = blendColor(foreground, target, mid);
 
-    if (contrastRatio(candidate, background) >= required) {
+    if (contrastRatio(candidate, background) >= safetyTarget) {
       answer = candidate;
       high = mid;
     } else {
@@ -401,7 +410,7 @@ function suggestTextColor(foreground, background, required) {
 
 function parseContrastDetails(text) {
   const ratioMatch = text.match(
-    /insufficient color contrast of\s*([\d.]+)/
+    /insufficient color contrast of\s*([\d.]+)/i
   );
 
   const foregroundMatch = text.match(
@@ -413,7 +422,7 @@ function parseContrastDetails(text) {
   );
 
   const requiredMatch = text.match(
-    /Expected contrast ratio of\s*([\d.]+)/
+    /Expected contrast ratio of\s*([\d.]+)/i
   );
 
   if (!ratioMatch || !foregroundMatch || !backgroundMatch) {
@@ -423,6 +432,7 @@ function parseContrastDetails(text) {
   const foreground = foregroundMatch[1];
   const background = backgroundMatch[1];
   const required = requiredMatch ? Number(requiredMatch[1]) : 4.5;
+  const safetyTarget = required + 0.1;
 
   const suggested = suggestTextColor(
     foreground,
@@ -433,6 +443,7 @@ function parseContrastDetails(text) {
   return {
     actual: Number(ratioMatch[1]),
     required,
+    safetyTarget,
     foreground,
     background,
     suggested,
@@ -487,13 +498,27 @@ function createFixPanel(title, description, css, note) {
   return panel;
 }
 
-function createContrastPanel(details) {
+function createSelectorList(selectors) {
+  const list = document.createElement("ul");
+  list.className = "selector-list";
+
+  selectors.forEach(selector => {
+    list.appendChild(createText("li", "", selector));
+  });
+
+  return list;
+}
+
+function createContrastPanel(details, selectors) {
   const panel = document.createElement("section");
   panel.className = "finding";
 
   panel.appendChild(createText(
-    "div", "finding-title", "Colour contrast analysis"
+    "div", "finding-title",
+    `Shared colour correction · ${selectors.length} affected element(s)`
   ));
+
+  panel.appendChild(createSelectorList(selectors));
 
   const grid = document.createElement("div");
   grid.className = "contrast-grid";
@@ -534,31 +559,41 @@ function createContrastPanel(details) {
     "span", "", `Required: ${details.required.toFixed(2)}:1`
   ));
 
-  const suggestedRatio = createText(
+  ratio.appendChild(createText(
     "strong", "ratio-pass",
     `Suggested: ${details.suggestedRatio.toFixed(2)}:1`
-  );
+  ));
 
-  ratio.appendChild(suggestedRatio);
+  ratio.appendChild(createText(
+    "span", "", `Safety target: ${details.safetyTarget.toFixed(2)}:1`
+  ));
+
   panel.appendChild(ratio);
 
   panel.appendChild(createFixPanel(
     "Suggested CSS correction",
     "This replacement text colour is calculated against the reported background colour.",
     `color: ${details.suggested};`,
-    "Apply this to the affected text selector, then rerun the scan. Verify the actual rendered element, especially if opacity, gradients or overlays are involved."
+    "Apply this to the affected text selectors, then rerun the scan. Verify the rendered elements, especially if opacity, gradients or overlays are involved."
   ));
 
   return panel;
 }
 
-function createLinkFixPanel() {
-  return createFixPanel(
-    "Make links visually distinguishable",
-    "Add an underline so users can identify links without depending on colour alone.",
+function createLinkFixPanel(selectors) {
+  const panel = createFixPanel(
+    `Shared link correction · ${selectors.length} affected link(s)`,
+    "These links share the same finding. Add an underline so users can identify links without depending on colour alone.",
     `a {\n  text-decoration: underline;\n  text-underline-offset: 3px;\n}`,
-    "Apply this to the affected links or an appropriate scoped selector. Check the final rendered contrast and link appearance."
+    "Apply this to the affected links or an appropriate scoped selector. Avoid changing unrelated links unnecessarily. Check the final rendered contrast and link appearance."
   );
+
+  panel.insertBefore(
+    createSelectorList(selectors),
+    panel.querySelector(".code-line")
+  );
+
+  return panel;
 }
 
 function showReport(report) {
@@ -623,13 +658,16 @@ function showReport(report) {
       issue.description || ""
     ));
 
+    const elements = issue.elements || issue.nodes || [];
+
     card.appendChild(createText(
       "p",
       "issue-count",
-      `Affected elements: ${issue.affectedElements ?? issue.nodes?.length ?? 0}`
+      `Affected elements: ${issue.affectedElements ?? elements.length}`
     ));
 
-    const elements = issue.elements || issue.nodes || [];
+    const contrastGroups = new Map();
+    const linkSelectors = [];
 
     elements.forEach(element => {
       const detail = document.createElement("section");
@@ -639,7 +677,7 @@ function showReport(report) {
         ? element.selector.join(", ")
         : Array.isArray(element.target)
           ? element.target.join(", ")
-          : element.selector || "Selector unavailable";
+          : element.selector || element.target || "Selector unavailable";
 
       detail.appendChild(createText(
         "div", "finding-title", "Affected element"
@@ -658,20 +696,47 @@ function showReport(report) {
         detail.appendChild(createText("p", "", failure));
       }
 
-      const contrast = issue.id === "color-contrast"
-        ? parseContrastDetails(failure)
-        : null;
+      if (issue.id === "color-contrast") {
+        const contrast = parseContrastDetails(failure);
 
-      if (contrast) {
-        detail.appendChild(createContrastPanel(contrast));
+        if (contrast) {
+          const key = [
+            contrast.foreground.toLowerCase(),
+            contrast.background.toLowerCase(),
+            contrast.suggested.toLowerCase(),
+            contrast.safetyTarget
+          ].join("|");
+
+          if (!contrastGroups.has(key)) {
+            contrastGroups.set(key, {
+              details: contrast,
+              selectors: []
+            });
+          }
+
+          contrastGroups.get(key).selectors.push(selector);
+        }
       }
 
       if (issue.id === "link-in-text-block") {
-        detail.appendChild(createLinkFixPanel());
+        linkSelectors.push(selector);
       }
 
       card.appendChild(detail);
     });
+
+    // Display one correction panel for each unique contrast combination.
+    contrastGroups.forEach(group => {
+      card.appendChild(createContrastPanel(
+        group.details,
+        group.selectors
+      ));
+    });
+
+    // Display one shared link recommendation instead of repeating it.
+    if (issue.id === "link-in-text-block" && linkSelectors.length) {
+      card.appendChild(createLinkFixPanel(linkSelectors));
+    }
 
     if (issue.helpUrl) {
       const help = document.createElement("a");
