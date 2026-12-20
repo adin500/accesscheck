@@ -5,7 +5,8 @@
   "private": true,
   "description": "Open-source website accessibility auditing platform",
   "scripts": {
-    "scan": "node scanner.mjs"
+    "scan": "node scanner.mjs",
+    "test": "node --test"
   },
   "dependencies": {
     "axe-core": "^4.10.3",
