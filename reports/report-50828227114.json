@@ -1,0 +1,5 @@
+{
+  "success": false,
+  "error": "page.goto: net::ERR_NAME_NOT_RESOLVED at https://httpbin.org/redirect-to?url=https%3A%2F%2Fexample.org\nCall log:\n  - navigating to \"https://httpbin.org/redirect-to?url=https%3A%2F%2Fexample.org\", waiting until \"domcontentloaded\"\n",
+  "scannedAt": "2026-12-21T14:59:11.835Z"
+}
