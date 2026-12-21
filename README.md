@@ -20,7 +20,7 @@ Web accessibility helps ensure that people with different abilities can use webs
 - **Contrast guidance** — Provides colour contrast analysis and suggested corrections where supported.
 - **Grouped recommendations** — Organises repeated fixes to make reports easier to understand.
 - **Browser-based interface** — Submit a website URL and review its scan results.
-- **Security-conscious scanning** — Validates target URLs and blocks private or restricted network destinations.
+- **Security-conscious scanning** — Validates target URLs, blocks private or restricted IP addresses, and restricts browser requests to the original website origin.
 
 ## How It Works
 
@@ -39,6 +39,56 @@ Web accessibility helps ensure that people with different abilities can use webs
 - axe-core
 - Cloudflare Workers
 - GitHub Actions
+- Node.js
+
+## Installation and Usage
+
+### Requirements
+
+- Node.js 22 or later
+- npm
+- Playwright-supported Chromium browser
+
+### Clone the repository
+
+```bash
+git clone https://github.com/adin500/accesscheck.git
+cd accesscheck
+```
+
+### Install dependencies
+
+```bash
+npm install
+npx playwright install chromium
+```
+
+### Run security tests
+
+```bash
+npm test
+```
+
+### Run an accessibility scan
+
+Linux/macOS:
+
+```bash
+TARGET_URL=https://example.com npm run scan
+```
+
+Windows PowerShell:
+
+```powershell
+$env:TARGET_URL="https://example.com"
+npm run scan
+```
+
+The generated accessibility report is saved as `report.json`.
+
+### Use the online scanner
+
+Visit the AccessCheck website and enter a publicly accessible website URL to start an accessibility scan.
 
 ## Accessibility Testing Limitations
 
@@ -53,15 +103,29 @@ For a more complete assessment, combine automated results with:
 - Manual WCAG review
 - Testing with people with disabilities
 
+## Security
+
+AccessCheck includes URL validation and network request restrictions to reduce the risk of scanning private network resources.
+
+These protections are not a guarantee against every network-level attack. Security limitations and potential vulnerabilities should be reported responsibly.
+
+Please do not submit private credentials, API tokens or sensitive information in issues or pull requests.
+
+If you discover a security vulnerability, report it responsibly to the repository maintainer rather than publishing sensitive exploit details.
+
 ## Project Structure
 
 ```text
 accesscheck/
 ├── .github/
 │   └── workflows/
+│       └── accessibility-scan.yml
 ├── reports/
+├── tests/
+│   └── url-validation.test.mjs
 ├── index.html
 ├── scanner.mjs
+├── url-validation.mjs
 ├── worker.js
 ├── wrangler.jsonc
 ├── package.json
@@ -79,12 +143,6 @@ Contributions, suggestions, bug reports and improvements are welcome.
 4. Submit a pull request with a clear description.
 
 For bugs or feature requests, please use the GitHub Issues section.
-
-## Security
-
-Please do not submit private credentials, API tokens or sensitive information in issues or pull requests.
-
-If you discover a security vulnerability, report it responsibly to the repository maintainer rather than publishing sensitive exploit details.
 
 ## Licence
 
